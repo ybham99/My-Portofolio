@@ -1,0 +1,13 @@
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+
+# Environment & Local Data
+.env
+*.local
+server/data/*.json
+
+# Logs & OS Files
+*.log
+.DS_Store
