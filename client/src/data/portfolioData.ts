@@ -17,7 +17,7 @@ export const PROFILE_DATA = {
   heroBg: '/assets/hero/hero-bg.png',
   profileMain: '/assets/hero/profile-main.png',
   casualPhoto: '/assets/hero/casual-findme.png',
-  cvUrl: '/cv/CV_MOCH_ILHAM_ELSAUMA_PUTRA_PRATAMA.pdf',
+  cvUrl: '/assets/cv/cv-ilham.pdf',
 };
 
 export const EDUCATION_DATA: TimelineItem[] = [
@@ -225,25 +225,25 @@ export const GALLERY_DATA: GalleryPhoto[] = [
   },
   {
     id: 'gal-4',
-    src: '/assets/gallery/dok6.JPG',
+    src: '/assets/gallery/dok6.webp',
     caption: 'Sesi Kolaborasi & Review Fitur FITALENTA',
     rotation: 2.5,
   },
   {
     id: 'gal-5',
-    src: '/assets/gallery/dok9.JPG',
+    src: '/assets/gallery/dok9.webp',
     caption: 'Sesi Foto Bersama Instruktur BBPVP Bandung',
     rotation: -2,
   },
   {
     id: 'gal-6',
-    src: '/assets/gallery/dok10.JPG',
+    src: '/assets/gallery/dok10.webp',
     caption: 'Diskusi Pengembangan Frontend & Backend OJT',
     rotation: 1.5,
   },
   {
     id: 'gal-7',
-    src: '/assets/gallery/dok12.JPG',
+    src: '/assets/gallery/dok12.webp',
     caption: 'Momen Penutupan Kelas Web Development BBPVP',
     rotation: -1.5,
   },

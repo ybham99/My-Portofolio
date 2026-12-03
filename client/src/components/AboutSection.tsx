@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, ChevronRight, Download, ExternalLink, X } from 'lucide-react';
+import {
+  FileText,
+  ChevronRight,
+  Download,
+  X,
+  Phone,
+  Mail,
+  MapPin,
+  Globe,
+} from 'lucide-react';
 import { PROFILE_DATA } from '../data/portfolioData';
 
 interface AboutSectionProps {
@@ -9,6 +18,7 @@ interface AboutSectionProps {
 
 export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) => {
   const [isCvOpen, setIsCvOpen] = useState(false);
+  const cvPath = PROFILE_DATA.cvUrl || '/assets/cv/cv-ilham.pdf';
 
   return (
     <section
@@ -71,7 +81,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
           className="lg:col-span-4 flex justify-center order-1 lg:order-2"
         >
           <div className="relative w-64 sm:w-[360px] md:w-[420px] h-[310px] sm:h-[450px] md:h-[490px] flex items-end justify-center group">
-            {/* Ambient Glow Ringan Tanpa CSS Blur Berat */}
             <div
               className="absolute inset-x-4 bottom-6 top-10 rounded-full pointer-events-none opacity-80"
               style={{
@@ -80,7 +89,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
               }}
             />
 
-            {/* Wadah Crop Proporsional dengan Pudar Transparan di Bagian Bawah */}
             <div
               style={{
                 WebkitMaskImage:
@@ -126,7 +134,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
         </motion.div>
       </div>
 
-      {/* Modal Preview & Unduh CV PDF */}
+      {/* Modal Preview & Unduh CV */}
       <AnimatePresence>
         {isCvOpen && (
           <motion.div
@@ -134,17 +142,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsCvOpen(false)}
-            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-5"
           >
             <motion.div
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-4xl sm:h-[85vh] flex flex-col overflow-hidden shadow-2xl"
+              className="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-4xl h-[88vh] flex flex-col overflow-hidden shadow-2xl"
             >
               {/* Header Modal */}
-              <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 gap-2">
+              <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 gap-2 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <FileText className="w-5 h-5 text-blue-400 shrink-0" />
                   <h4 className="font-bold text-white text-xs sm:text-base truncate">
@@ -153,12 +161,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <a
-                    href={PROFILE_DATA.cvUrl}
-                    download="CV_MOCH_ILHAM_ELSAUMA_PUTRA_PRATAMA.pdf"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors"
+                    href={cvPath}
+                    download="CV_Moch_Ilham_Elsauma_Putra_Pratama.pdf"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download</span>
+                    <span>Download PDF</span>
                   </a>
                   <button
                     type="button"
@@ -171,48 +179,152 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
                 </div>
               </div>
 
-              {/* Tampilan Khusus Mobile (Karena iframe PDF sering blank di browser HP) */}
-              <div className="flex sm:hidden flex-col items-center justify-center text-center p-8 space-y-4 bg-slate-950">
-                <div className="w-14 h-14 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
-                  <FileText className="w-7 h-7" />
-                </div>
-                <div>
-                  <h5 className="text-base font-bold text-white">
-                    Curriculum Vitae (PDF)
-                  </h5>
-                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    Buka dokumen langsung di tab baru atau unduh file PDF untuk
-                    melihat detail lengkap CV.
-                  </p>
-                </div>
-                <div className="flex flex-col w-full gap-2.5 pt-2">
-                  <a
-                    href={PROFILE_DATA.cvUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-bold"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    <span>Buka CV di Browser</span>
-                  </a>
-                  <a
-                    href={PROFILE_DATA.cvUrl}
-                    download="CV_MOCH_ILHAM_ELSAUMA_PUTRA_PRATAMA.pdf"
-                    className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-white/10 text-slate-200 text-sm font-semibold"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Unduh File PDF</span>
-                  </a>
-                </div>
-              </div>
+              {/* Lembar Preview Dokumen CV (Responsif Desktop & Mobile) */}
+              <div className="flex-1 overflow-y-auto bg-slate-950 p-3 sm:p-6">
+                <article className="mx-auto max-w-[780px] bg-white text-slate-800 rounded-xl shadow-xl p-5 sm:p-9 space-y-5 text-left">
+                  {/* Header CV */}
+                  <header className="border-b-2 border-slate-900 pb-4">
+                    <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 uppercase">
+                      Moch Ilham Elsauma Putra Pratama
+                    </h1>
+                    <p className="text-xs sm:text-sm font-semibold text-blue-700 mt-0.5">
+                      Mahasiswa S1 Sistem Informasi • Full-Stack Web Developer
+                    </p>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-slate-600 mt-2.5">
+                      <span className="inline-flex items-center gap-1">
+                        <Phone className="w-3.5 h-3.5 text-slate-500" />
+                        0819-1250-9343
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Mail className="w-3.5 h-3.5 text-slate-500" />
+                        elsauma31@gmail.com
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                        Baleendah, Kabupaten Bandung
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Globe className="w-3.5 h-3.5 text-slate-500" />
+                        github.com/ybham99
+                      </span>
+                    </div>
+                  </header>
 
-              {/* PDF Viewer untuk Tablet & Desktop */}
-              <div className="hidden sm:block flex-1 bg-slate-950">
-                <iframe
-                  src={PROFILE_DATA.cvUrl}
-                  title="Preview CV Moch Ilham Elsauma Putra Pratama"
-                  className="w-full h-full border-0"
-                />
+                  {/* Ringkasan Profesional */}
+                  <section className="space-y-1.5">
+                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
+                      Profil Singkat
+                    </h2>
+                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                      Mahasiswa S1 Sistem Informasi di Universitas Terbuka Bandung dengan pengalaman praktis dalam pengembangan aplikasi web full-stack (React, TypeScript, Node.js, MySQL/PostgreSQL), operasional inventaris, serta administrasi data. Terbiasa bekerja secara terstruktur, komunikatif dalam tim, dan bertanggung jawab menyelesaikan target tepat waktu.
+                    </p>
+                  </section>
+
+                  {/* Pengalaman Kerja & Magang */}
+                  <section className="space-y-3">
+                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
+                      Pengalaman Kerja &amp; Magang
+                    </h2>
+
+                    <div className="space-y-1">
+                      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
+                        <h3 className="text-xs sm:text-[13px] font-bold text-slate-900">
+                          Web Developer Intern (On-the-Job Training) — PT Fast Indo Talenta
+                        </h3>
+                        <span className="text-[11px] font-medium text-slate-500">
+                          Nov 2026
+                        </span>
+                      </div>
+                      <ul className="list-disc pl-4 space-y-0.5 text-xs sm:text-[13px] text-slate-700">
+                        <li>
+                          Mengembangkan alur registrasi peserta, navigasi responsif mobile, dan galeri dokumentasi pada platform web FITALENTA menggunakan React dan TypeScript.
+                        </li>
+                        <li>
+                          Berkolaborasi dalam integrasi backend, penggabungan kode Git, serta penyusunan dokumentasi alur sistem.
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="space-y-1">
+                      <h3 className="text-xs sm:text-[13px] font-bold text-slate-900">
+                        Daily Worker (Grocery &amp; E-Commerce) — PT Lion Superindo
+                      </h3>
+                      <ul className="list-disc pl-4 space-y-0.5 text-xs sm:text-[13px] text-slate-700">
+                        <li>
+                          Mengelola penataan dan ketersediaan stok barang divisi Grocery serta memproses pesanan layanan E-Commerce secara akurat.
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="space-y-1">
+                      <h3 className="text-xs sm:text-[13px] font-bold text-slate-900">
+                        Praktik Kerja Lapangan (Inventory &amp; Data Entry) — PT Sinar Sosro
+                      </h3>
+                      <ul className="list-disc pl-4 space-y-0.5 text-xs sm:text-[13px] text-slate-700">
+                        <li>
+                          Melakukan penginputan data transaksi dan stock opname barang secara berkala untuk menjaga akurasi catatan gudang.
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+
+                  {/* Pendidikan */}
+                  <section className="space-y-2">
+                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
+                      Pendidikan
+                    </h2>
+                    <div className="flex flex-col sm:flex-row sm:justify-between text-xs sm:text-[13px]">
+                      <div>
+                        <p className="font-bold text-slate-900">
+                          Universitas Terbuka Bandung
+                        </p>
+                        <p className="text-slate-600">S1 Sistem Informasi</p>
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-500">
+                        2024 – Sekarang
+                      </span>
+                    </div>
+                    <div className="flex flex-col sm:flex-row sm:justify-between text-xs sm:text-[13px]">
+                      <div>
+                        <p className="font-bold text-slate-900">
+                          SMK BPPI Baleendah
+                        </p>
+                        <p className="text-slate-600">Sekolah Menengah Kejuruan</p>
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-500">
+                        2020 – 2023
+                      </span>
+                    </div>
+                  </section>
+
+                  {/* Pelatihan & Keahlian */}
+                  <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-0.5">
+                    <div className="space-y-1.5">
+                      <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
+                        Pelatihan
+                      </h2>
+                      <ul className="list-disc pl-4 space-y-1 text-xs sm:text-[13px] text-slate-700">
+                        <li>
+                          Pengembangan Web dengan Node.js &amp; React — BBPVP Bandung
+                        </li>
+                        <li>
+                          Pelatihan Digital Marketing — LKP Kanira
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
+                        Keahlian Teknis
+                      </h2>
+                      <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                        <strong className="text-slate-900">Web &amp; Database:</strong> HTML, CSS, Tailwind CSS, JavaScript, TypeScript, React, Node.js, MySQL, PostgreSQL, Git/GitHub.
+                        <br />
+                        <strong className="text-slate-900">Tools &amp; Office:</strong> VS Code, NetBeans, Microsoft Excel (pembukuan kas &amp; olah data), Microsoft Word, Canva.
+                      </p>
+                    </div>
+                  </section>
+                </article>
               </div>
             </motion.div>
           </motion.div>

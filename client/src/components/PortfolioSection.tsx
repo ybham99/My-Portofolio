@@ -130,27 +130,27 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                 >
                   <TiltCard>
                     <article className="group h-full bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-lg shadow-slate-900/5 hover:shadow-xl hover:border-blue-400/60 transition-all duration-300 flex flex-col">
-                      {/* Video Preview Ringan (preload="none" agar tidak membebani kuota & RAM mobile) */}
+                      {/* Video Preview dengan #t=0.5 agar frame thumbnail langsung tampil */}
                       <div
                         onClick={() => setSelectedProject(project)}
-                        className="relative aspect-video bg-gradient-to-br from-slate-800 via-slate-900 to-blue-950 overflow-hidden cursor-pointer"
+                        className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
                       >
                         <video
-                          src={project.videoUrl}
+                          src={`${project.videoUrl}#t=0.5`}
                           muted
                           loop
                           playsInline
-                          preload="none"
+                          preload="metadata"
                           onMouseEnter={(e) => {
                             e.currentTarget.play().catch(() => {});
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.pause();
-                            e.currentTarget.currentTime = 0;
+                            e.currentTarget.currentTime = 0.5;
                           }}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent flex items-end justify-between p-4">
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent flex items-end justify-between p-4">
                           <span className="text-[11px] font-semibold text-white/95 bg-black/60 px-2.5 py-1 rounded-lg">
                             Klik untuk Demo Video
                           </span>
