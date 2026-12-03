@@ -13,8 +13,8 @@ const containerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.032,
-      delayChildren: 0.22,
+      staggerChildren: 0.03,
+      delayChildren: 0.2,
     },
   },
 };
@@ -23,14 +23,12 @@ const letterVariants: Variants = {
   hidden: {
     y: '115%',
     opacity: 0,
-    filter: 'blur(6px)',
   },
   visible: {
     y: '0%',
     opacity: 1,
-    filter: 'blur(0px)',
     transition: {
-      duration: 0.65,
+      duration: 0.6,
       ease: [0.22, 1, 0.36, 1],
     },
   },
@@ -46,10 +44,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     offset: ['start start', 'end start'],
   });
 
-  // Efek parallax untuk background dan tipografi utama saat di-scroll
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.12]);
-  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '65%']);
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '20%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.1]);
+  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '55%']);
   const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   const renderAnimatedLine = (words: string[]) =>
@@ -78,48 +75,48 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       id="home"
       ref={containerRef}
-      className="relative h-screen min-h-[640px] w-full overflow-hidden flex items-center justify-center bg-[#090d16]"
+      className="relative min-h-dvh w-full overflow-hidden flex items-center justify-center bg-[#090d16]"
     >
-      {/* Background Pemandangan dengan Zoom Halus saat Masuk & Parallax saat Scroll */}
+      {/* Background Pemandangan */}
       <motion.div
         style={{ y: bgY, scale: bgScale }}
-        className="absolute inset-0 w-full h-full pointer-events-none"
+        className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
       >
         <motion.img
           src={PROFILE_DATA.heroBg}
           alt="Hero Scenic Background"
-          initial={{ scale: 1.16 }}
-          animate={{ scale: hasEntered ? 1.06 : 1.16 }}
-          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+          decoding="async"
+          initial={{ scale: 1.14 }}
+          animate={{ scale: hasEntered ? 1.05 : 1.14 }}
+          transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
           className="w-full h-full object-cover object-center"
         />
-        {/* Overlay Gelap & Vignette Atas-Bawah */}
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/30 to-[#090d16]" />
       </motion.div>
 
-      {/* Tipografi Raksasa WELCOME TO MY PORTFOLIO dengan Animasi Per Huruf */}
+      {/* Tipografi Raksasa WELCOME TO MY PORTFOLIO */}
       <motion.div
         style={{ y: textY, opacity: textOpacity }}
-        className="relative z-10 text-center px-4 max-w-6xl mx-auto -mt-20 sm:-mt-28 select-none"
+        className="relative z-10 text-center px-4 max-w-6xl mx-auto -mt-10 sm:-mt-24 select-none"
       >
         <motion.h1
           variants={containerVariants}
           initial="hidden"
           animate={hasEntered ? 'visible' : 'hidden'}
           aria-label="WELCOME TO MY PORTFOLIO"
-          className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-white uppercase leading-[1.05] drop-shadow-[0_10px_30px_rgba(0,0,0,0.65)]"
+          className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-white uppercase leading-[1.08] drop-shadow-[0_10px_30px_rgba(0,0,0,0.65)]"
         >
           <span className="block">{renderAnimatedLine(LINE_ONE_WORDS)}</span>
           <span className="block mt-1">{renderAnimatedLine(LINE_TWO_WORDS)}</span>
         </motion.h1>
       </motion.div>
 
-      {/* Indikator Scroll Halus di Bawah */}
+      {/* Indikator Scroll */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={hasEntered ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-        transition={{ delay: 1.05, duration: 0.7, ease: 'easeOut' }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-slate-300/80 text-xs tracking-widest uppercase"
+        transition={{ delay: 0.9, duration: 0.6, ease: 'easeOut' }}
+        className="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-slate-300/80 text-xs tracking-widest uppercase"
       >
         <span>Scroll</span>
         <div className="w-5 h-8 rounded-full border border-white/30 flex justify-center p-1">

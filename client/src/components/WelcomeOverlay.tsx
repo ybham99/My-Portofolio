@@ -33,10 +33,10 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
           clearInterval(interval);
           return 100;
         }
-        const step = prev < 70 ? 7 : 4;
+        const step = prev < 70 ? 8 : 5;
         return Math.min(100, prev + step);
       });
-    }, 32);
+    }, 30);
 
     return () => clearInterval(interval);
   }, [isOpen]);
@@ -61,7 +61,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
           .join('')
       );
 
-      iteration += 0.65;
+      iteration += 0.75;
       if (iteration >= target.length) {
         setBadgeText(target);
         clearInterval(timer);
@@ -71,8 +71,10 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     return () => clearInterval(timer);
   }, [isOpen]);
 
-  // 3. Pelacak posisi kursor untuk Spotlight Background & Magnetic Button
+  // 3. Pelacak posisi kursor HANYA pada perangkat dengan mouse (desktop)
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
     if (overlayRef.current) {
       const rect = overlayRef.current.getBoundingClientRect();
       overlayRef.current.style.setProperty('--mx', `${e.clientX - rect.left}px`);
@@ -104,9 +106,8 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            scale: 1.07,
-            filter: 'blur(14px)',
-            transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+            scale: 1.04,
+            transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
           }}
           style={
             {
@@ -114,7 +115,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
               '--my': '50%',
             } as React.CSSProperties
           }
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#060913] text-white select-none"
+          className="fixed inset-0 z-[100] flex min-h-dvh items-center justify-center overflow-hidden bg-[#060913] text-white select-none"
         >
           {/* Layer 1: Latar Belakang Grid Arsitektural Halus */}
           <div
@@ -130,36 +131,32 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
             }}
           />
 
-          {/* Layer 2: Interactive Cursor Spotlight */}
+          {/* Layer 2: Interactive Cursor Spotlight (Desktop) */}
           <div
-            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+            className="pointer-events-none absolute inset-0 hidden md:block transition-opacity duration-300"
             style={{
               background:
                 'radial-gradient(560px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.14), rgba(37, 99, 235, 0.06) 40%, transparent 75%)',
             }}
           />
 
-          {/* Layer 3: Aurora Mesh Orbs Melayang */}
-          <motion.div
-            animate={{
-              x: [-30, 35, -30],
-              y: [-20, 30, -20],
-              scale: [1, 1.12, 1],
+          {/* Layer 3: Aurora Glow Ringan Tanpa CSS Blur Berat (Ramah GPU Mobile) */}
+          <div
+            className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full opacity-60"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(37,99,235,0.28) 0%, transparent 70%)',
             }}
-            transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-blue-600/20 blur-[110px]"
           />
-          <motion.div
-            animate={{
-              x: [30, -35, 30],
-              y: [25, -25, 25],
-              scale: [1.08, 0.96, 1.08],
+          <div
+            className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full opacity-60"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(6,182,212,0.22) 0%, transparent 70%)',
             }}
-            transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-cyan-500/15 blur-[110px]"
           />
 
-          {/* Floating Spatial Badges (Dekorasi Melayang di Sekitar Layar) */}
+          {/* Floating Spatial Badges (Desktop) */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: [0, -8, 0] }}
@@ -187,44 +184,43 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
           </motion.div>
 
           {/* ================= KONTEN UTAMA DI TENGAH ================= */}
-          <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-3xl mx-auto">
+          <div className="relative z-10 flex flex-col items-center text-center px-5 max-w-3xl mx-auto">
             {/* Pill Status dengan Efek Scramble */}
             <motion.div
               initial={{ opacity: 0, y: -14, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-400/30 backdrop-blur-md shadow-[0_0_25px_rgba(59,130,246,0.2)] mb-6"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-400/30 shadow-[0_0_20px_rgba(59,130,246,0.2)] mb-5"
             >
-              <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-              <span className="text-[11px] sm:text-xs font-extrabold tracking-[0.22em] text-sky-300 font-mono">
+              <Sparkles className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span className="text-[10px] sm:text-xs font-extrabold tracking-[0.18em] sm:tracking-[0.22em] text-sky-300 font-mono">
                 {badgeText}
               </span>
             </motion.div>
 
-            {/* Judul Utama dengan Kinetic Reveal & Gradient Highlight */}
+            {/* Judul Utama */}
             <motion.h1
-              initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{
                 delay: 0.14,
-                duration: 0.7,
+                duration: 0.65,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.08] text-white"
+              className="text-3xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.12] text-white"
             >
               Welcome To My{' '}
-              <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-300 drop-shadow-[0_0_28px_rgba(56,189,248,0.35)]">
+              <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-300">
                 Portofolio
               </span>
             </motion.h1>
 
-            {/* Subjudul Playful dengan Animasi Spring Interaktif */}
+            {/* Subjudul */}
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.55 }}
-              whileHover={{ scale: 1.05 }}
-              className="mt-4 text-sm sm:text-lg font-medium text-slate-300/90 tracking-wide"
+              transition={{ delay: 0.28, duration: 0.5 }}
+              className="mt-3.5 text-sm sm:text-lg font-medium text-slate-300/90 tracking-wide"
             >
               Gas nihhhhhhhhhhhhh ????
             </motion.p>
@@ -233,12 +229,12 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.38, duration: 0.5 }}
-              className="mt-7 w-52 sm:w-64 flex flex-col items-center gap-1.5"
+              transition={{ delay: 0.35, duration: 0.45 }}
+              className="mt-6 w-48 sm:w-64 flex flex-col items-center gap-1.5"
             >
               <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
-                <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-300"
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-300 transition-[width] duration-75"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -249,12 +245,12 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
               </span>
             </motion.div>
 
-            {/* Tombol Utama: Magnetic Shimmer Button + Equalizer Bars */}
+            {/* Tombol Utama */}
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.92 }}
+              initial={{ opacity: 0, y: 18, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: 0.45, duration: 0.55, ease: 'easeOut' }}
-              className="mt-8 flex flex-col items-center gap-4"
+              transition={{ delay: 0.42, duration: 0.5, ease: 'easeOut' }}
+              className="mt-7 flex flex-col items-center gap-3.5"
             >
               <motion.button
                 ref={buttonRef}
@@ -268,7 +264,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
                 animate={{ x: magnetOffset.x, y: magnetOffset.y }}
                 transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                 whileTap={{ scale: 0.95 }}
-                className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 text-white font-bold text-sm sm:text-base shadow-[0_0_35px_rgba(37,99,235,0.55)] hover:shadow-[0_0_50px_rgba(56,189,248,0.75)] transition-shadow duration-300 cursor-pointer overflow-hidden"
+                className="group relative inline-flex items-center gap-3 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 text-white font-bold text-sm sm:text-base shadow-[0_0_30px_rgba(37,99,235,0.5)] transition-shadow duration-300 cursor-pointer overflow-hidden"
               >
                 {/* Efek Cahaya Shimmer Menyapu Tombol */}
                 <motion.span

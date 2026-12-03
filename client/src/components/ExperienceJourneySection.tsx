@@ -22,15 +22,10 @@ export interface ExperienceChapter {
   description: string;
   tags: string[];
   accentColor: string;
-  /** Koordinat GPS asli [latitude, longitude] */
   coords: [number, number];
-  /** Tingkat zoom kamera peta saat menyorot lokasi ini */
   zoom: number;
-  /** Path opsional jika menyimpan file logo gambar di client/public/assets/logos/ */
   logoImage?: string;
-  /** Jarak tempuh kumulatif (km) */
   cumulativeKm: number;
-  /** Suhu rata-rata wilayah (°C) */
   tempC: number;
 }
 
@@ -157,11 +152,10 @@ const EXPERIENCE_CHAPTERS: ExperienceChapter[] = [
   },
 ];
 
-// Menghasilkan titik lengkungan halus di antara dua koordinat GPS asli
 function createCurvedLatLngs(
   start: [number, number],
   end: [number, number],
-  segments = 60
+  segments = 45
 ): [number, number][] {
   const lat1 = start[0];
   const lng1 = start[1];
@@ -174,7 +168,6 @@ function createCurvedLatLngs(
   const dLat = lat2 - lat1;
   const dLng = lng2 - lng1;
 
-  // Offset tegak lurus agar rute melengkung elegan
   const ctrlLat = midLat - dLng * 0.18;
   const ctrlLng = midLng + dLat * 0.18;
 
@@ -189,7 +182,6 @@ function createCurvedLatLngs(
   return points;
 }
 
-// Menghitung sudut rotasi pesawat berdasarkan posisi piksel layar
 function getScreenBearing(
   map: L.Map,
   from: [number, number],
@@ -203,7 +195,6 @@ function getScreenBearing(
   return (Math.atan2(dy, dx) * 180) / Math.PI;
 }
 
-// Komponen Logo Instansi / Perusahaan
 const ExperienceLogo: React.FC<{ chapter: ExperienceChapter }> = ({
   chapter,
 }) => {
@@ -214,6 +205,8 @@ const ExperienceLogo: React.FC<{ chapter: ExperienceChapter }> = ({
       <img
         src={chapter.logoImage}
         alt={`Logo ${chapter.organization}`}
+        loading="lazy"
+        decoding="async"
         onError={() => setImgFailed(true)}
         className="w-full h-full object-contain"
       />
@@ -392,9 +385,9 @@ export const ExperienceJourneySection: React.FC = () => {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 110,
+    stiffness: 120,
     damping: 26,
-    restDelta: 0.0005,
+    restDelta: 0.001,
   });
 
   // 1. Inisialisasi Peta Asli (OpenStreetMap + Dark Mode Filter)
@@ -406,6 +399,7 @@ export const ExperienceJourneySection: React.FC = () => {
       zoom: 10,
       zoomControl: false,
       scrollWheelZoom: false,
+      touchZoom: false,
       dragging: false,
       doubleClickZoom: false,
       boxZoom: false,
@@ -418,11 +412,10 @@ export const ExperienceJourneySection: React.FC = () => {
       className: 'portfolio-dark-map-tiles',
     }).addTo(map);
 
-    // Garis rute keseluruhan (putus-putus redup)
     for (let i = 1; i < EXPERIENCE_CHAPTERS.length; i++) {
       const prev = EXPERIENCE_CHAPTERS[i - 1];
       const curr = EXPERIENCE_CHAPTERS[i];
-      const curvePoints = createCurvedLatLngs(prev.coords, curr.coords);
+      const curvePoints = createCurvedLatLngs(prev.coords, curr.coords, 35);
 
       L.polyline(curvePoints, {
         color: '#475569',
@@ -432,18 +425,16 @@ export const ExperienceJourneySection: React.FC = () => {
       }).addTo(map);
     }
 
-    // Layer untuk garis rute aktif yang menyala saat di-scroll
     const activeRouteGroup = L.layerGroup().addTo(map);
     activeRouteLayerRef.current = activeRouteGroup;
 
-    // Buat Marker Pin untuk setiap lokasi
     const createdMarkers = EXPERIENCE_CHAPTERS.map((chap) => {
       const icon = L.divIcon({
         className: 'custom-exp-map-pin',
         html: `
           <div style="position:relative;display:flex;align-items:center;justify-content:center;">
-            <span style="width:14px;height:14px;border-radius:9999px;background:${chap.accentColor};border:2.5px solid #ffffff;box-shadow:0 0 14px ${chap.accentColor};display:block;"></span>
-            <span style="position:absolute;top:-26px;white-space:nowrap;background:rgba(15,23,42,0.92);color:#f8fafc;border:1px solid rgba(148,163,184,0.35);padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,0.45);">
+            <span style="width:12px;height:12px;border-radius:9999px;background:${chap.accentColor};border:2px solid #ffffff;box-shadow:0 0 12px ${chap.accentColor};display:block;"></span>
+            <span style="position:absolute;top:-24px;white-space:nowrap;background:rgba(15,23,42,0.94);color:#f8fafc;border:1px solid rgba(148,163,184,0.35);padding:1px 7px;border-radius:9999px;font-size:9.5px;font-weight:700;">
               ${chap.cityLabel}
             </span>
           </div>
@@ -457,18 +448,17 @@ export const ExperienceJourneySection: React.FC = () => {
 
     markersRef.current = createdMarkers;
 
-    // Buat Marker Ikon Pesawat yang Akan Terbang Berpindah Lokasi
     const planeIcon = L.divIcon({
       className: 'custom-exp-plane-marker',
       html: `
-        <div class="exp-plane-rotator" style="width:34px;height:34px;border-radius:9999px;background:rgba(15,23,42,0.94);border:2px solid #38bdf8;box-shadow:0 0 20px rgba(56,189,248,0.85);display:flex;align-items:center;justify-content:center;transition:transform 0.06s linear;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#38bdf8" xmlns="http://www.w3.org/2000/svg">
+        <div class="exp-plane-rotator" style="width:32px;height:32px;border-radius:9999px;background:rgba(15,23,42,0.95);border:2px solid #38bdf8;box-shadow:0 0 16px rgba(56,189,248,0.8);display:flex;align-items:center;justify-content:center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8" xmlns="http://www.w3.org/2000/svg">
             <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)" />
           </svg>
         </div>
       `,
-      iconSize: [34, 34],
-      iconAnchor: [17, 17],
+      iconSize: [32, 32],
+      iconAnchor: [16, 16],
     });
 
     const planeMarker = L.marker(EXPERIENCE_CHAPTERS[0].coords, {
@@ -503,13 +493,13 @@ export const ExperienceJourneySection: React.FC = () => {
     if (prevIndex === activeIndex) return;
     lastCameraIndexRef.current = activeIndex;
 
-    // Hentikan animasi pesawat sebelumnya jika masih berjalan
     if (planeAnimFrameRef.current) {
       cancelAnimationFrame(planeAnimFrameRef.current);
       planeAnimFrameRef.current = null;
     }
 
-    // Perbarui tampilan marker aktif (efek denyut radar)
+    const isMobile = window.innerWidth < 1024;
+
     markersRef.current.forEach((marker, idx) => {
       const chap = EXPERIENCE_CHAPTERS[idx];
       const isCurrent = idx === activeIndex;
@@ -520,24 +510,24 @@ export const ExperienceJourneySection: React.FC = () => {
         html: `
           <div style="position:relative;display:flex;align-items:center;justify-content:center;opacity:${
             isVisited ? '1' : '0.45'
-          };transition:opacity 0.3s;">
+          };">
             ${
               isCurrent
-                ? `<span class="animate-ping" style="position:absolute;width:30px;height:30px;border-radius:9999px;background:${chap.accentColor};opacity:0.45;"></span>`
+                ? `<span class="animate-ping" style="position:absolute;width:26px;height:26px;border-radius:9999px;background:${chap.accentColor};opacity:0.45;"></span>`
                 : ''
             }
-            <span style="width:${isCurrent ? '16px' : '12px'};height:${
-          isCurrent ? '16px' : '12px'
+            <span style="width:${isCurrent ? '15px' : '11px'};height:${
+          isCurrent ? '15px' : '11px'
         };border-radius:9999px;background:${
           isCurrent ? chap.accentColor : '#0f172a'
-        };border:2.5px solid ${
+        };border:2px solid ${
           isCurrent ? '#ffffff' : chap.accentColor
-        };box-shadow:0 0 16px ${chap.accentColor};display:block;"></span>
-            <span style="position:absolute;top:-28px;white-space:nowrap;background:${
-              isCurrent ? '#2563eb' : 'rgba(15,23,42,0.92)'
+        };box-shadow:0 0 14px ${chap.accentColor};display:block;"></span>
+            <span style="position:absolute;top:-25px;white-space:nowrap;background:${
+              isCurrent ? '#2563eb' : 'rgba(15,23,42,0.94)'
             };color:#ffffff;border:1px solid ${
           isCurrent ? '#93c5fd' : 'rgba(148,163,184,0.3)'
-        };padding:2px 9px;border-radius:9999px;font-size:10.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,0.5);">
+        };padding:1.5px 8px;border-radius:9999px;font-size:10px;font-weight:700;">
               ${chap.cityLabel}
             </span>
           </div>
@@ -549,7 +539,6 @@ export const ExperienceJourneySection: React.FC = () => {
       marker.setIcon(updatedIcon);
     });
 
-    // Helper memutar sudut hidung pesawat
     const setPlaneRotation = (deg: number) => {
       const el = planeMarker
         .getElement()
@@ -559,12 +548,11 @@ export const ExperienceJourneySection: React.FC = () => {
       }
     };
 
-    // Jika kembali ke tampilan awal (Intro Jawa Barat)
     if (activeIndex === -1) {
       planeMarker.setOpacity(0);
       routeGroup.clearLayers();
       map.flyTo([-6.94, 107.65], 10, {
-        duration: 1.2,
+        duration: isMobile ? 0.85 : 1.15,
         easeLinearity: 0.25,
       });
       return;
@@ -572,23 +560,22 @@ export const ExperienceJourneySection: React.FC = () => {
 
     const targetChapter = EXPERIENCE_CHAPTERS[activeIndex];
     map.flyTo(targetChapter.coords, targetChapter.zoom, {
-      duration: 1.35,
+      duration: isMobile ? 0.9 : 1.25,
       easeLinearity: 0.25,
     });
 
-    // Jika baru masuk titik pertama (Ciparay), munculkan pesawat siap lepas landas
     if (prevIndex < 0 || prevIndex === activeIndex) {
       routeGroup.clearLayers();
       if (activeIndex >= 1) {
         for (let i = 1; i <= activeIndex; i++) {
           const prev = EXPERIENCE_CHAPTERS[i - 1];
           const curr = EXPERIENCE_CHAPTERS[i];
-          const pts = createCurvedLatLngs(prev.coords, curr.coords);
+          const pts = createCurvedLatLngs(prev.coords, curr.coords, 40);
           const isLatest = i === activeIndex;
 
           L.polyline(pts, {
             color: curr.accentColor,
-            weight: isLatest ? 7 : 4,
+            weight: isLatest ? 6 : 3.5,
             opacity: isLatest ? 0.25 : 0.12,
           }).addTo(routeGroup);
 
@@ -616,16 +603,14 @@ export const ExperienceJourneySection: React.FC = () => {
       return;
     }
 
-    // Terbangkan pesawat secara halus dari lokasi sebelumnya ke lokasi baru
     const fromChapter = EXPERIENCE_CHAPTERS[prevIndex];
     const isMovingForward = activeIndex > prevIndex;
     const curvePoints = createCurvedLatLngs(
       fromChapter.coords,
       targetChapter.coords,
-      70
+      isMobile ? 40 : 60
     );
 
-    // Gambar rute yang sudah dilewati sebelumnya
     routeGroup.clearLayers();
     const completedUpperIndex = isMovingForward
       ? activeIndex - 1
@@ -634,11 +619,11 @@ export const ExperienceJourneySection: React.FC = () => {
     for (let i = 1; i <= completedUpperIndex; i++) {
       const p0 = EXPERIENCE_CHAPTERS[i - 1];
       const p1 = EXPERIENCE_CHAPTERS[i];
-      const pts = createCurvedLatLngs(p0.coords, p1.coords);
+      const pts = createCurvedLatLngs(p0.coords, p1.coords, 35);
 
       L.polyline(pts, {
         color: p1.accentColor,
-        weight: 4,
+        weight: 3.5,
         opacity: 0.14,
       }).addTo(routeGroup);
 
@@ -650,11 +635,10 @@ export const ExperienceJourneySection: React.FC = () => {
       }).addTo(routeGroup);
     }
 
-    // Garis aktif yang tumbuh mengikuti ekor pesawat saat maju
     const activeGlowLine = isMovingForward
       ? L.polyline([fromChapter.coords], {
           color: targetChapter.accentColor,
-          weight: 7,
+          weight: 6,
           opacity: 0.25,
         }).addTo(routeGroup)
       : null;
@@ -670,13 +654,12 @@ export const ExperienceJourneySection: React.FC = () => {
     planeMarker.setLatLng(fromChapter.coords);
     planeMarker.setOpacity(1);
 
-    const flightDuration = 1250; // ms (sinkron dengan flyTo kamera peta)
+    const flightDuration = isMobile ? 850 : 1200;
     const startTime = performance.now();
 
     const animateFlight = (now: number) => {
       const elapsed = now - startTime;
       const rawT = Math.min(1, elapsed / flightDuration);
-      // Easing cubic in-out agar lepas landas dan mendarat terasa mulus
       const easedT =
         rawT < 0.5
           ? 4 * rawT * rawT * rawT
@@ -696,14 +679,12 @@ export const ExperienceJourneySection: React.FC = () => {
 
       planeMarker.setLatLng(currentPos);
 
-      // Hitung arah hadap pesawat pada kurva
       const lookAheadIdx = Math.min(maxIdx, lowIdx + 2);
       const lookAheadPos =
         lookAheadIdx > lowIdx ? curvePoints[lookAheadIdx] : targetChapter.coords;
       const angle = getScreenBearing(map, currentPos, lookAheadPos);
       setPlaneRotation(angle);
 
-      // Perpanjang garis rute bercahaya di belakang pesawat
       if (activeGlowLine && activeCoreLine) {
         const traveled = [...curvePoints.slice(0, lowIdx + 1), currentPos];
         activeGlowLine.setLatLngs(traveled);
@@ -776,66 +757,72 @@ export const ExperienceJourneySection: React.FC = () => {
     <section
       id="experience-journey"
       ref={containerRef}
-      className="relative h-[480vh] w-full bg-topo-dark text-white select-none border-t border-white/5"
+      className="relative h-[380vh] lg:h-[480vh] w-full bg-topo-dark text-white select-none border-t border-white/5"
     >
       {/* Viewport Sticky Penuh */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col lg:flex-row">
-        {/* Pendar Cahaya Latar Belakang */}
-        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-600/15 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 right-1/3 w-80 h-80 rounded-full bg-cyan-500/10 blur-3xl" />
-
-        {/* Tombol Skip di Kanan Atas */}
+      <div className="sticky top-0 h-dvh w-full overflow-hidden flex flex-col lg:flex-row">
+        {/* Tombol Skip Khusus Desktop (Kanan Atas) */}
         <button
           type="button"
           onClick={handleSkipJourney}
-          className="absolute top-24 right-6 sm:right-10 z-30 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900/85 hover:bg-slate-800 text-slate-200 text-xs font-bold border border-white/15 backdrop-blur-md shadow-xl transition-all cursor-pointer active:scale-95"
+          className="hidden lg:inline-flex items-center gap-1.5 absolute top-24 right-10 z-30 px-4 py-2 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs font-bold border border-white/15 shadow-xl transition-all cursor-pointer active:scale-95"
         >
           <span>Skip the journey</span>
           <ArrowDown className="w-3.5 h-3.5 text-sky-400" />
         </button>
 
-        {/* ================= KOLOM KIRI: KARTU EXPERIENCE ================= */}
-        <div className="relative z-20 w-full lg:w-[46%] h-[55%] lg:h-full flex flex-col justify-between px-6 sm:px-12 lg:pl-16 lg:pr-6 pt-24 pb-6 lg:pb-10">
-          {/* Odometer Jarak Perjalanan */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl sm:text-4xl font-black tracking-tight text-white tabular-nums">
-                {kmDisplay}
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-slate-400">
-                km traveled
+        {/* ================= KOLOM KIRI / ATAS: KARTU EXPERIENCE ================= */}
+        <div className="relative z-20 w-full lg:w-[46%] h-[58%] lg:h-full flex flex-col justify-between px-4 sm:px-10 lg:pl-16 lg:pr-6 pt-20 sm:pt-24 pb-2 sm:pb-6 lg:pb-10">
+          {/* Baris Atas: Odometer + Tombol Skip Mobile (Anti-Tabrakan) */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-baseline gap-1.5 sm:gap-2">
+                <span className="text-2xl sm:text-4xl font-black tracking-tight text-white tabular-nums">
+                  {kmDisplay}
+                </span>
+                <span className="text-[11px] sm:text-sm font-semibold text-slate-400">
+                  km traveled
+                </span>
+              </div>
+              <span className="h-3.5 w-px bg-white/15" />
+              <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-sky-400">
+                <Navigation className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                Jawa Barat
               </span>
             </div>
-            <span className="h-4 w-px bg-white/15" />
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400">
-              <Navigation className="w-3.5 h-3.5" />
-              Jawa Barat
-            </span>
+
+            <button
+              type="button"
+              onClick={handleSkipJourney}
+              className="lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-900/95 text-slate-200 text-[11px] font-bold border border-white/15 shadow-md active:scale-95"
+            >
+              <span>Skip</span>
+              <ArrowDown className="w-3 h-3 text-sky-400" />
+            </button>
           </div>
 
           {/* Area Transisi Kartu Babak Experience */}
-          <div className="my-auto max-w-lg">
+          <div className="my-auto max-w-lg w-full">
             <AnimatePresence mode="wait">
               {!activeChapter ? (
                 <motion.div
                   key="intro"
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -18 }}
-                  transition={{ duration: 0.4 }}
-                  className="rounded-3xl bg-slate-900/75 border border-white/10 backdrop-blur-xl p-6 sm:p-8 shadow-2xl"
+                  exit={{ opacity: 0, y: -14 }}
+                  transition={{ duration: 0.3 }}
+                  className="rounded-2xl sm:rounded-3xl bg-slate-900/95 lg:bg-slate-900/80 lg:backdrop-blur-xl border border-white/10 p-4 sm:p-8 shadow-2xl"
                 >
-                  <span className="inline-block px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold uppercase tracking-widest mb-4">
+                  <span className="inline-block px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2.5 sm:mb-4">
                     Experience Journey Map
                   </span>
-                  <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.12]">
-                    Jawa Barat,
-                    <br />
+                  <h2 className="text-2xl sm:text-5xl font-black tracking-tight text-white leading-[1.12]">
+                    Jawa Barat,{' '}
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
                       six chapters
                     </span>
                   </h2>
-                  <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
                     Jejak pengalaman kerja, pelatihan vokasi, organisasi kampus,
                     dan magang di kawasan Bandung &amp; Jawa Barat — scroll
                     perlahan untuk menelusuri titik lokasinya di peta.
@@ -844,79 +831,77 @@ export const ExperienceJourneySection: React.FC = () => {
               ) : (
                 <motion.div
                   key={activeChapter.id}
-                  initial={{ opacity: 0, y: 22 }}
+                  initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -22 }}
-                  transition={{ duration: 0.38, ease: 'easeOut' }}
-                  className="rounded-3xl bg-slate-900/80 border border-white/10 backdrop-blur-xl p-5 sm:p-7 shadow-2xl space-y-2.5 sm:space-y-3"
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.3, ease: 'easeOut' }}
+                  className="rounded-2xl sm:rounded-3xl bg-slate-900/95 lg:bg-slate-900/80 lg:backdrop-blur-xl border border-white/10 p-4 sm:p-7 shadow-2xl space-y-2 sm:space-y-3"
                 >
-                  {/* Baris Atas: Logo Instansi/Perusahaan + Lokasi */}
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white p-1.5 shadow-lg shadow-blue-500/15 border border-white/20 shrink-0 overflow-hidden">
+                  {/* Baris Atas: Logo Instansi + Lokasi */}
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-white p-1.5 shadow-md border border-white/20 shrink-0 overflow-hidden">
                       <ExperienceLogo chapter={activeChapter} />
                     </div>
-                    <div>
-                      <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                    <div className="min-w-0">
+                      <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-400">
                         Chapter 0{activeIndex + 1} / 0{EXPERIENCE_CHAPTERS.length}
                       </span>
-                      <p className="text-xs sm:text-sm font-semibold text-slate-300">
+                      <p className="text-[11px] sm:text-sm font-semibold text-slate-300 truncate">
                         {activeChapter.districtSubtitle}
                       </p>
                     </div>
                   </div>
 
-                  {/* Rentang Tahun Besar */}
-                  <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-none pt-1">
-                    {activeChapter.period}
-                  </h3>
-
-                  {/* Nama Institusi / Perusahaan & Jabatan */}
-                  <div>
-                    <h4 className="text-base sm:text-lg font-extrabold text-white">
-                      {activeChapter.organization}
-                    </h4>
-                    <p className="text-xs sm:text-sm font-semibold text-blue-400">
+                  {/* Tahun + Nama Institusi */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-0.5">
+                    <h3 className="text-xl sm:text-4xl font-black tracking-tight text-white leading-none">
+                      {activeChapter.period}
+                    </h3>
+                    <span className="text-xs sm:text-sm font-bold text-blue-400">
                       {activeChapter.role}
-                    </p>
+                    </span>
                   </div>
 
+                  <h4 className="text-sm sm:text-lg font-extrabold text-white leading-snug">
+                    {activeChapter.organization}
+                  </h4>
+
                   {/* Deskripsi Singkat */}
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                  <p className="text-[11px] sm:text-sm text-slate-300 leading-relaxed line-clamp-2 sm:line-clamp-none">
                     {activeChapter.description}
                   </p>
 
-                  {/* Alamat Lengkap */}
-                  <p className="text-[11px] text-slate-400 leading-snug">
+                  {/* Alamat Lengkap (Sembunyikan di HP agar kartu tidak kepanjangan) */}
+                  <p className="hidden sm:block text-[11px] text-slate-400 leading-snug">
                     {activeChapter.address}
                   </p>
 
-                  {/* Metadata Tags */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    {activeChapter.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 bg-white/5 px-2.5 py-1 rounded-full border border-white/10"
-                      >
+                  {/* Metadata Tags & Tombol Maps */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                      {activeChapter.tags.slice(0, 3).map((tag) => (
                         <span
-                          className="w-1.5 h-1.5 rounded-full"
-                          style={{ backgroundColor: activeChapter.accentColor }}
-                        />
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                          key={tag}
+                          className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-slate-200 bg-white/5 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border border-white/10"
+                        >
+                          <span
+                            className="w-1.5 h-1.5 rounded-full"
+                            style={{ backgroundColor: activeChapter.accentColor }}
+                          />
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
 
-                  {/* Tombol Langsung ke Google Maps */}
-                  <div className="pt-1">
                     <a
                       href={activeChapter.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/25 transition-all"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[11px] sm:text-xs font-bold shadow-md transition-all"
                     >
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span>Buka di Google Maps</span>
-                      <ExternalLink className="w-3 h-3 opacity-80" />
+                      <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                      <span>Google Maps</span>
+                      <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3 opacity-80" />
                     </a>
                   </div>
                 </motion.div>
@@ -941,9 +926,9 @@ export const ExperienceJourneySection: React.FC = () => {
           </div>
         </div>
 
-        {/* ================= KOLOM KANAN: PETA INTERAKTIF ASLI ================= */}
-        <div className="relative w-full lg:w-[54%] h-[45%] lg:h-full p-4 sm:p-6 lg:py-24 lg:pr-10 lg:pl-2 flex items-center justify-center">
-          <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/15 shadow-2xl shadow-black/70 bg-[#090d16]">
+        {/* ================= KOLOM KANAN / BAWAH: PETA INTERAKTIF ASLI ================= */}
+        <div className="relative w-full lg:w-[54%] h-[42%] lg:h-full px-4 pb-4 pt-1 sm:p-6 lg:py-24 lg:pr-10 lg:pl-2 flex items-center justify-center">
+          <div className="relative w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 shadow-2xl shadow-black/70 bg-[#090d16]">
             {/* Kanvas Peta Leaflet Asli */}
             <div
               ref={mapContainerRef}
@@ -952,19 +937,19 @@ export const ExperienceJourneySection: React.FC = () => {
             />
 
             {/* Vignette Tepi Peta */}
-            <div className="pointer-events-none absolute inset-0 z-20 ring-1 ring-inset ring-white/10 rounded-3xl shadow-[inset_0_0_45px_rgba(6,11,25,0.75)]" />
+            <div className="pointer-events-none absolute inset-0 z-20 ring-1 ring-inset ring-white/10 rounded-2xl sm:rounded-3xl shadow-[inset_0_0_35px_rgba(6,11,25,0.7)]" />
 
-            {/* Badge Status Wilayah di Sudut Kiri Bawah Peta */}
-            <div className="absolute bottom-4 left-4 z-30 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/15 shadow-lg">
+            {/* Badge Status Wilayah */}
+            <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-30 inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-slate-950/90 border border-white/15 shadow-lg">
               <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
-              <span className="text-[11px] font-bold text-slate-200">
+              <span className="text-[10px] sm:text-[11px] font-bold text-slate-200">
                 {activeChapter
                   ? `Jawa Barat › ${activeChapter.cityLabel}`
                   : 'Jawa Barat • Indonesia'}
               </span>
             </div>
 
-            {/* Indikator Suhu Wilayah di Sisi Kanan Peta */}
+            {/* Indikator Suhu Wilayah (Desktop) */}
             <div className="hidden sm:flex flex-col items-center gap-2 absolute right-4 top-1/2 -translate-y-1/2 z-30">
               <span className="px-2 py-0.5 rounded-md bg-slate-950/85 border border-white/15 text-[11px] font-extrabold text-sky-300 shadow tabular-nums">
                 {tempDisplay}°C

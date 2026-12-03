@@ -31,18 +31,23 @@ export function App() {
     toggleMusic,
   } = useBackgroundMusic('/assets/audio/bgm.mp3', 0.35);
 
-  // 1. Inisialisasi Smooth Scroll (Lenis)
+  // 1. Inisialisasi Smooth Scroll (Lenis) HANYA di Desktop (bukan layar sentuh / HP)
   useEffect(() => {
+    const isDesktop =
+      window.innerWidth >= 1024 &&
+      window.matchMedia('(pointer: fine)').matches;
+
+    if (!isDesktop) return;
+
     const lenis = new Lenis({
-      duration: 1.15, // Durasi luncuran scroll (semakin besar = semakin pelan & mengayun)
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      wheelMultiplier: 0.82, // Mengurangi kecepatan lompatan roda mouse agar tidak terlalu cepat
-      touchMultiplier: 1.2,
+      wheelMultiplier: 0.82,
       smoothWheel: true,
     });
 
     lenisRef.current = lenis;
-    lenis.stop(); // Terkunci selama layar pembuka tampil
+    lenis.stop();
 
     let rafId = 0;
     function raf(time: number) {
@@ -94,9 +99,11 @@ export function App() {
     };
   }, [hasEntered]);
 
-  // 4. Scroll-spy untuk perpindahan tab aktif Navbar & tema Dark/Light
+  // 4. Scroll-spy ringan (dengan rAF throttling) untuk Navbar & tema Dark/Light
   useEffect(() => {
-    const handleScroll = () => {
+    let ticking = false;
+
+    const updateScrollState = () => {
       if (lightZoneRef.current) {
         const rect = lightZoneRef.current.getBoundingClientRect();
         setIsLightMode(rect.top <= 75);
@@ -107,6 +114,7 @@ export function App() {
         document.documentElement.scrollHeight - 40;
       if (isAtBottom) {
         setActiveSection('contact');
+        ticking = false;
         return;
       }
 
@@ -129,10 +137,19 @@ export function App() {
           }
         }
       }
+
+      ticking = false;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(updateScrollState);
+        ticking = true;
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    updateScrollState();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -165,7 +182,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen w-full selection:bg-blue-600 selection:text-white">
+    <div className="min-h-dvh w-full overflow-x-clip selection:bg-blue-600 selection:text-white">
       {/* Layar Pembuka */}
       <WelcomeOverlay
         isOpen={!hasEntered}
@@ -198,7 +215,7 @@ export function App() {
         </div>
 
         {/* PETA PERJALANAN EXPERIENCE (BANDUNG RAYA) */}
-         <ExperienceJourneySection />
+        <ExperienceJourneySection />
 
         {/* EFEK ZOOM MASUK KE HURUF "O" PORTFOLIO */}
         <PortfolioTransition />

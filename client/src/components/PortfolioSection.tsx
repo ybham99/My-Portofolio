@@ -57,15 +57,15 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
   return (
     <section
       id="portfolio"
-      className="pt-20 pb-16 px-4 sm:px-8 max-w-7xl mx-auto text-slate-900"
+      className="pt-16 sm:pt-20 pb-16 px-4 sm:px-8 max-w-7xl mx-auto text-slate-900"
     >
       {/* Header Section */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.6 }}
-        className="text-center max-w-2xl mx-auto mb-10"
+        transition={{ duration: 0.55 }}
+        className="text-center max-w-2xl mx-auto mb-8 sm:mb-10"
       >
         <span className="inline-block px-3.5 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
           Showcase
@@ -80,7 +80,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
       </motion.div>
 
       {/* Switcher Tab Kategori */}
-      <div className="flex justify-center mb-12">
+      <div className="flex justify-center mb-10 sm:mb-12">
         <div className="inline-flex flex-wrap justify-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/80 border border-slate-300/70">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -113,44 +113,46 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -14 }}
-          transition={{ duration: 0.25 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.22 }}
         >
           {/* Konten Tab: PROJECTS */}
           {activeTab === 'projects' && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
               {PROJECTS_DATA.map((project, idx) => (
                 <motion.div
                   key={project.id}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  transition={{ duration: 0.35, delay: idx * 0.06 }}
                 >
                   <TiltCard>
                     <article className="group h-full bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-lg shadow-slate-900/5 hover:shadow-xl hover:border-blue-400/60 transition-all duration-300 flex flex-col">
-                      {/* Video Thumbnail Preview */}
+                      {/* Video Preview Ringan (preload="none" agar tidak membebani kuota & RAM mobile) */}
                       <div
                         onClick={() => setSelectedProject(project)}
-                        className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
+                        className="relative aspect-video bg-gradient-to-br from-slate-800 via-slate-900 to-blue-950 overflow-hidden cursor-pointer"
                       >
                         <video
                           src={project.videoUrl}
                           muted
                           loop
                           playsInline
-                          preload="metadata"
-                          onMouseEnter={(e) => e.currentTarget.play()}
+                          preload="none"
+                          onMouseEnter={(e) => {
+                            e.currentTarget.play().catch(() => {});
+                          }}
                           onMouseLeave={(e) => {
                             e.currentTarget.pause();
                             e.currentTarget.currentTime = 0;
                           }}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent flex items-end justify-between p-4">
-                          <span className="text-[11px] font-semibold text-white/90 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-lg">
-                            Hover / Klik untuk Demo
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent flex items-end justify-between p-4">
+                          <span className="text-[11px] font-semibold text-white/95 bg-black/60 px-2.5 py-1 rounded-lg">
+                            Klik untuk Demo Video
                           </span>
                           <span className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                             <Play className="w-4 h-4 fill-current ml-0.5" />
@@ -159,7 +161,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                       </div>
 
                       {/* Detail Kartu Proyek */}
-                      <div className="p-6 flex-1 flex flex-col justify-between">
+                      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                         <div>
                           <p className="text-xs font-bold text-blue-600 uppercase tracking-wider">
                             {project.subtitle}
@@ -217,23 +219,25 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
 
           {/* Konten Tab: CERTIFICATES & AWARDS */}
           {(activeTab === 'certificates' || activeTab === 'awards') && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
               {filteredCredentials.map((item, idx) => (
                 <motion.div
                   key={item.id}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  transition={{ duration: 0.35, delay: idx * 0.06 }}
                 >
                   <TiltCard>
                     <div
                       onClick={() => setSelectedCredential(item)}
                       className="group h-full bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-md hover:shadow-xl hover:border-blue-400/60 transition-all duration-300 cursor-pointer flex flex-col"
                     >
-                      <div className="relative h-56 bg-slate-100 p-4 flex items-center justify-center overflow-hidden">
+                      <div className="relative h-52 sm:h-56 bg-slate-100 p-4 flex items-center justify-center overflow-hidden">
                         <img
                           src={item.imageUrl}
                           alt={item.title}
+                          loading="lazy"
+                          decoding="async"
                           className="max-h-full max-w-full object-contain rounded-lg shadow-sm transition-transform duration-300 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-colors flex items-center justify-center">
@@ -286,7 +290,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
@@ -300,25 +304,26 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                   src={selectedProject.videoUrl}
                   controls
                   autoPlay
+                  playsInline
                   className="w-full h-full object-contain"
                 />
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
-                  className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute top-3 right-3 sm:top-4 sm:right-4 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center transition-colors cursor-pointer"
                   aria-label="Tutup modal video"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="p-6 sm:p-8">
+              <div className="p-5 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
                       {selectedProject.subtitle}
                     </p>
-                    <h3 className="text-2xl font-extrabold text-slate-900 mt-1">
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
                       {selectedProject.title}
                     </h3>
                   </div>
@@ -382,18 +387,18 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedCredential(null)}
-            className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl"
+              className="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl"
             >
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="flex items-center justify-between gap-4 pb-3 sm:pb-4 border-b border-slate-100">
                 <div>
-                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+                  <h3 className="text-sm sm:text-lg font-extrabold text-slate-900">
                     {selectedCredential.title}
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -403,13 +408,13 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedCredential(null)}
-                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="mt-4 bg-slate-100 rounded-2xl p-3 flex items-center justify-center max-h-[72vh] overflow-hidden">
+              <div className="mt-4 bg-slate-100 rounded-2xl p-2 sm:p-3 flex items-center justify-center max-h-[72vh] overflow-hidden">
                 <img
                   src={selectedCredential.imageUrl}
                   alt={selectedCredential.title}
