@@ -152,7 +152,6 @@ const createSoftBrush = (radius: number): HTMLCanvasElement => {
   return brush;
 };
 
-// Pre-render sprite butiran & gumpalan salju untuk performa 60 FPS di mobile & desktop
 const createSnowSprite = (isClump: boolean): HTMLCanvasElement => {
   const size = isClump ? 48 : 24;
   const half = size / 2;
@@ -162,7 +161,6 @@ const createSnowSprite = (isClump: boolean): HTMLCanvasElement => {
   const sCtx = sprite.getContext('2d');
   if (sCtx) {
     if (isClump) {
-      // Bentuk gumpalan salju organik (seperti saat whiteout pecah)
       const blobs = [
         { x: half, y: half, r: half * 0.68 },
         { x: half * 0.65, y: half * 0.85, r: half * 0.45 },
@@ -191,7 +189,6 @@ const createSnowSprite = (isClump: boolean): HTMLCanvasElement => {
   return sprite;
 };
 
-// Tekstur gelombang kabut salju berpola hembusan angin untuk fase whiteout
 const createBlizzardVeilTexture = (): HTMLCanvasElement => {
   const w = 512;
   const h = 256;
@@ -203,7 +200,6 @@ const createBlizzardVeilTexture = (): HTMLCanvasElement => {
     tCtx.fillStyle = '#f8fafc';
     tCtx.fillRect(0, 0, w, h);
 
-    // Garis-garis sapuan angin horizontal-diagonal halus
     for (let i = 0; i < 95; i++) {
       const y = (i * 29) % h;
       const x = (i * 73) % w;
@@ -365,7 +361,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     window.setTimeout(() => setIsShakingAvatar(false), 1500);
   };
 
-  // Transisi badai salju whiteout (seperti video referensi)
   const triggerSmoothExit = (callback: () => void) => {
     if (isExiting) return;
     setIsExiting(true);
@@ -373,15 +368,12 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     setMagnetOffset({ x: 0, y: 0 });
     burstParticlesRef.current = [];
 
-    // Tepat di 1.15s saat layar tertutup 100% putih salju (whiteout),
-    // sembunyikan layar pembuka & aktifkan halaman utama di baliknya
     window.setTimeout(() => {
       setIsWhiteoutReached(true);
       callback();
     }, 1150);
   };
 
-  // 1. Simulasi preloader cepat (0% -> 100%)
   useEffect(() => {
     if (!isOpen) return;
     setProgress(0);
@@ -407,7 +399,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     return () => clearInterval(interval);
   }, [isOpen]);
 
-  // 2. Efek Scramble-Decode pada teks badge atas saat pertama muncul
   useEffect(() => {
     if (!isOpen) return;
     const target = 'INTERACTIVE PORTFOLIO';
@@ -437,7 +428,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     return () => clearInterval(timer);
   }, [isOpen]);
 
-  // 3. Animasi partikel salju yang rontok saat layar diusap
   useEffect(() => {
     if (!isOpen || isExiting) return;
     const canvas = burstCanvasRef.current;
@@ -497,7 +487,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     };
   }, [isOpen, isExiting]);
 
-  // 4. Animasi Transisi Badai Salju Whiteout 4-Fase (60 FPS & Mobile-Responsive)
   useEffect(() => {
     if (!isExiting) return;
     const canvas = blizzardCanvasRef.current;
@@ -523,7 +512,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     const totalCount = isMobile ? 150 : 320;
     const speedScale = isMobile ? 0.68 : 1;
 
-    // Buat partikel pusaran (70% dari kanan bawah menyapu ke kiri atas, 30% dari sisi kiri melengkung ke kanan)
     const particles: BlizzardParticle[] = Array.from(
       { length: totalCount },
       (_, i) => {
@@ -576,23 +564,19 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
 
       ctx.clearRect(0, 0, width, height);
 
-      // --- FASE 2 & 3: Gelombang Whiteout Salju Menyapu Layar (850ms - 1750ms) ---
       if (elapsed >= 820 && elapsed <= 1850) {
         let veilAlpha = 0;
         let sweepOffsetX = 0;
 
         if (elapsed < 1120) {
-          // Gelombang salju menyapu masuk dari kanan ke kiri hingga 100% putih
           const t = (elapsed - 820) / 300;
           const ease = 1 - Math.pow(1 - t, 3);
           veilAlpha = ease;
           sweepOffsetX = (1 - ease) * width * 0.45;
         } else if (elapsed <= 1320) {
-          // Puncak whiteout penuh (100% putih salju bertekstur)
           veilAlpha = 1;
           sweepOffsetX = -((elapsed - 1120) / 200) * 60;
         } else {
-          // Whiteout pecah & tersapu pergi ke kiri (1320ms - 1850ms)
           const t = (elapsed - 1320) / 530;
           const ease = Math.pow(t, 1.4);
           veilAlpha = Math.max(0, 1 - ease);
@@ -613,7 +597,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
         }
       }
 
-      // --- FASE 1, 3, 4: Pusaran Salju, Gumpalan Pasca-Whiteout & Sisa Butiran Tenang ---
       const isAfterWhiteout = elapsed > 1250;
       const fadeOutRatio =
         elapsed > 2200 ? Math.max(0, 1 - (elapsed - 2200) / 1050) : 1;
@@ -623,12 +606,10 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
         if (elapsed < p.spawnDelay) continue;
 
         if (!isAfterWhiteout) {
-          // Fase 1: Pusaran masuk cepat melengkung
           p.vy += p.curve * dt;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
 
-          // Daur ulang partikel yang keluar layar sebelum puncak whiteout
           if (p.x < -80 || p.x > width + 120 || p.y < -80) {
             p.x = width + 20 + Math.random() * 90;
             p.y = Math.random() * height;
@@ -636,7 +617,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
             p.vy = (-3 + Math.random() * 6) * speedScale;
           }
         } else {
-          // Fase 3 & 4: Setelah whiteout pecah, melambat menjadi badai reda lalu salju tenang
           const slowFactor =
             elapsed < 1850
               ? 0.65
@@ -646,13 +626,11 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
           p.x += -Math.abs(p.vx) * slowFactor * dt;
           p.y += (Math.abs(p.vy) * 0.45 * slowFactor + drift * 0.35) * dt;
 
-          // Wrap posisi partikel agar sisa salju tersebar merata di seluruh layar
           if (p.x < -50) p.x = width + 40;
           if (p.y > height + 50) p.y = -30;
           if (p.y < -50) p.y = height + 30;
         }
 
-        // Di fase tenang (> 2100ms), tampilkan hanya sebagian butiran halus
         if (elapsed > 2100 && i % 3 !== 0) continue;
 
         const alpha = p.baseAlpha * fadeOutRatio;
@@ -672,7 +650,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
           ctx.stroke();
         } else {
           ctx.globalAlpha = alpha;
-          // Gumpalan besar terlihat paling jelas saat whiteout baru pecah (1250ms - 2050ms)
           const useClump =
             p.kind === 'clump' && elapsed >= 1200 && elapsed <= 2100;
           const sprite = useClump ? clumpSprite : dotSprite;
@@ -694,7 +671,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     return () => cancelAnimationFrame(animId);
   }, [isExiting]);
 
-  // 5. Gambar lapisan kaca embun & salju tebal ("Wipe the glass")
   useEffect(() => {
     if (!isOpen || !isFrosted || isExiting) return;
     const canvas = frostCanvasRef.current;
@@ -766,7 +742,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     return () => window.removeEventListener('resize', renderFrostLayer);
   }, [isOpen, isFrosted, isExiting]);
 
-  // 6. Sapuan lebar super ringan (tanpa getImageData)
   const wipeFrostAt = (clientX: number, clientY: number, isStart = false) => {
     const canvas = frostCanvasRef.current;
     const brush = brushCanvasRef.current;
@@ -849,7 +824,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     }
   };
 
-  // 7. Pelacak posisi kursor HANYA pada perangkat dengan mouse (desktop)
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (isExiting || !window.matchMedia('(pointer: fine)').matches) return;
 
@@ -900,7 +874,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
             isExiting ? 'pointer-events-none' : ''
           }`}
         >
-          {/* Keyframes GPU murni untuk salju latar belakang */}
           <style>{`
             @keyframes overlaySnowFall {
               0% {
@@ -915,13 +888,11 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
             }
           `}</style>
 
-          {/* ================= KONTEN LAYAR PEMBUKA (Menghilang tepat di balik puncak whiteout) ================= */}
           <motion.div
             animate={{ opacity: isWhiteoutReached ? 0 : 1 }}
             transition={{ duration: 0.12 }}
             className="absolute inset-0 flex items-center justify-center bg-[#060913]"
           >
-            {/* Dekorasi Latar Belakang */}
             <div className="pointer-events-none absolute inset-0">
               <div
                 className="absolute inset-0 opacity-25"
@@ -960,7 +931,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
               />
             </div>
 
-            {/* Hujan Salju Ambient */}
             {!isExiting && (
               <div
                 aria-hidden="true"
@@ -1001,7 +971,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
               </div>
             )}
 
-            {/* Floating Spatial Badges (Desktop) */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={
@@ -1036,7 +1005,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
               <span>Spatial Audio &amp; Scrollytelling Ready</span>
             </motion.div>
 
-            {/* Konten Utama di Tengah */}
             <motion.div
               animate={
                 isExiting
@@ -1049,7 +1017,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
               }
               className="relative z-10 flex flex-col items-center text-center px-5 py-4 max-w-3xl mx-auto will-change-transform"
             >
-              {/* Foto Profil Besar dengan Efek Bola Salju & Ikon Orbit */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.85, y: -12 }}
                 animate={
@@ -1168,7 +1135,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
                 </div>
               </motion.div>
 
-              {/* Pill Status dengan Efek Scramble */}
               <motion.div
                 initial={{ opacity: 0, y: -14, scale: 0.94 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1181,7 +1147,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
                 </span>
               </motion.div>
 
-              {/* Judul Utama */}
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1198,7 +1163,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
                 </span>
               </motion.h1>
 
-              {/* Subjudul */}
               <motion.p
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1208,7 +1172,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
                 Gas nihhhhhhhhhhhhh ????
               </motion.p>
 
-              {/* Progress Bar Minimalis (0% - 100%) */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -1228,7 +1191,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
                 </span>
               </motion.div>
 
-              {/* Tombol Utama */}
               <motion.div
                 initial={{ opacity: 0, y: 18, scale: 0.94 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1288,7 +1250,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
                   <ArrowRight className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </motion.button>
 
-                {/* Opsi Sekunder: Masuk Tanpa Suara (Silence) */}
                 <button
                   type="button"
                   disabled={isExiting}
@@ -1302,7 +1263,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
             </motion.div>
           </motion.div>
 
-          {/* Kanvas Percikan Salju Rontok Saat Mengusap Layar */}
           {!isExiting && (
             <canvas
               ref={burstCanvasRef}
@@ -1311,7 +1271,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
             />
           )}
 
-          {/* Kanvas Badai Salju Whiteout 4-Fase Saat Transisi Keluar */}
           {isExiting && (
             <canvas
               ref={blizzardCanvasRef}
@@ -1320,7 +1279,6 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
             />
           )}
 
-          {/* Layer 5: Kaca Embun Kristal Es ("Wipe the glass") */}
           <AnimatePresence>
             {isFrosted && !isExiting && (
               <motion.div

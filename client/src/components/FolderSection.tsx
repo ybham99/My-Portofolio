@@ -90,14 +90,11 @@ export const FolderSection: React.FC<FolderSectionProps> = ({
             onClick={() => onSelectFolder(folder.id)}
             className="group relative pt-10 text-left focus:outline-none cursor-pointer"
           >
-            {/* Tab Atas Folder Diperbesar */}
             <div
               className={`w-36 sm:w-40 h-7 sm:h-8 rounded-t-2xl ${folder.tabColor} transition-transform duration-300 group-hover:-translate-y-1.5`}
             />
 
-            {/* Badan Belakang Folder Diperbesar */}
             <div className="relative h-64 sm:h-72 rounded-b-3xl rounded-tr-3xl bg-slate-900 border border-white/15 p-6 sm:p-7 shadow-2xl transition-all duration-300 group-hover:border-blue-400/60 group-hover:shadow-blue-600/25">
-              {/* Kartu-Kartu Kertas yang Menyembul Saat Hover */}
               <div className="absolute inset-x-5 sm:inset-x-6 top-4 flex justify-center gap-2.5 pointer-events-none">
                 {folder.previewLabels.map((label, i) => (
                   <div
@@ -115,7 +112,6 @@ export const FolderSection: React.FC<FolderSectionProps> = ({
                 ))}
               </div>
 
-              {/* Flap Depan Folder Diperbesar */}
               <div
                 className={`absolute inset-x-0 bottom-0 h-44 sm:h-48 rounded-3xl bg-gradient-to-br ${folder.accent} p-6 sm:p-7 flex flex-col justify-between shadow-xl transition-transform duration-300 origin-bottom group-hover:[transform:perspective(800px)_rotateX(-14deg)]`}
               >

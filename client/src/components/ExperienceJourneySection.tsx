@@ -390,7 +390,6 @@ export const ExperienceJourneySection: React.FC = () => {
     restDelta: 0.001,
   });
 
-  // 1. Inisialisasi Peta Asli (OpenStreetMap + Dark Mode Filter)
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -482,7 +481,6 @@ export const ExperienceJourneySection: React.FC = () => {
     };
   }, []);
 
-  // 2. Sinkronisasi Kamera Peta, Animasi Pesawat Terbang & Garis Rute Aktif
   useEffect(() => {
     const map = mapInstanceRef.current;
     const routeGroup = activeRouteLayerRef.current;
@@ -706,7 +704,6 @@ export const ExperienceJourneySection: React.FC = () => {
     planeAnimFrameRef.current = requestAnimationFrame(animateFlight);
   }, [activeIndex]);
 
-  // 3. Hitung Progres Scroll -> Babak Aktif, Jarak (km), dan Suhu
   useMotionValueEvent(smoothProgress, 'change', (v) => {
     if (v < 0.12) {
       setActiveIndex(-1);
@@ -759,9 +756,7 @@ export const ExperienceJourneySection: React.FC = () => {
       ref={containerRef}
       className="relative h-[380vh] lg:h-[480vh] w-full bg-topo-dark text-white select-none border-t border-white/5"
     >
-      {/* Viewport Sticky Penuh */}
       <div className="sticky top-0 h-dvh w-full overflow-hidden flex flex-col lg:flex-row">
-        {/* Tombol Skip Khusus Desktop (Kanan Atas) */}
         <button
           type="button"
           onClick={handleSkipJourney}
@@ -771,9 +766,7 @@ export const ExperienceJourneySection: React.FC = () => {
           <ArrowDown className="w-3.5 h-3.5 text-sky-400" />
         </button>
 
-        {/* ================= KOLOM KIRI / ATAS: KARTU EXPERIENCE ================= */}
         <div className="relative z-20 w-full lg:w-[46%] h-[58%] lg:h-full flex flex-col justify-between px-4 sm:px-10 lg:pl-16 lg:pr-6 pt-20 sm:pt-24 pb-2 sm:pb-6 lg:pb-10">
-          {/* Baris Atas: Odometer + Tombol Skip Mobile (Anti-Tabrakan) */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="flex items-baseline gap-1.5 sm:gap-2">
@@ -801,7 +794,6 @@ export const ExperienceJourneySection: React.FC = () => {
             </button>
           </div>
 
-          {/* Area Transisi Kartu Babak Experience */}
           <div className="my-auto max-w-lg w-full">
             <AnimatePresence mode="wait">
               {!activeChapter ? (
@@ -837,7 +829,6 @@ export const ExperienceJourneySection: React.FC = () => {
                   transition={{ duration: 0.3, ease: 'easeOut' }}
                   className="rounded-2xl sm:rounded-3xl bg-slate-900/95 lg:bg-slate-900/80 lg:backdrop-blur-xl border border-white/10 p-4 sm:p-7 shadow-2xl space-y-2 sm:space-y-3"
                 >
-                  {/* Baris Atas: Logo Instansi + Lokasi */}
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-white p-1.5 shadow-md border border-white/20 shrink-0 overflow-hidden">
                       <ExperienceLogo chapter={activeChapter} />
@@ -852,7 +843,6 @@ export const ExperienceJourneySection: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Tahun + Nama Institusi */}
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-0.5">
                     <h3 className="text-xl sm:text-4xl font-black tracking-tight text-white leading-none">
                       {activeChapter.period}
@@ -866,17 +856,14 @@ export const ExperienceJourneySection: React.FC = () => {
                     {activeChapter.organization}
                   </h4>
 
-                  {/* Deskripsi Singkat */}
                   <p className="text-[11px] sm:text-sm text-slate-300 leading-relaxed line-clamp-2 sm:line-clamp-none">
                     {activeChapter.description}
                   </p>
 
-                  {/* Alamat Lengkap (Sembunyikan di HP agar kartu tidak kepanjangan) */}
                   <p className="hidden sm:block text-[11px] text-slate-400 leading-snug">
                     {activeChapter.address}
                   </p>
 
-                  {/* Metadata Tags & Tombol Maps */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
                       {activeChapter.tags.slice(0, 3).map((tag) => (
@@ -909,7 +896,6 @@ export const ExperienceJourneySection: React.FC = () => {
             </AnimatePresence>
           </div>
 
-          {/* Indikator Progress Babak di Bawah Kiri */}
           <div className="hidden lg:flex items-center gap-2">
             {EXPERIENCE_CHAPTERS.map((chap, i) => (
               <span
@@ -926,20 +912,16 @@ export const ExperienceJourneySection: React.FC = () => {
           </div>
         </div>
 
-        {/* ================= KOLOM KANAN / BAWAH: PETA INTERAKTIF ASLI ================= */}
         <div className="relative w-full lg:w-[54%] h-[42%] lg:h-full px-4 pb-4 pt-1 sm:p-6 lg:py-24 lg:pr-10 lg:pl-2 flex items-center justify-center">
           <div className="relative w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 shadow-2xl shadow-black/70 bg-[#090d16]">
-            {/* Kanvas Peta Leaflet Asli */}
             <div
               ref={mapContainerRef}
               className="w-full h-full z-10"
               aria-label="Peta Interaktif Lokasi Experience di Jawa Barat"
             />
 
-            {/* Vignette Tepi Peta */}
             <div className="pointer-events-none absolute inset-0 z-20 ring-1 ring-inset ring-white/10 rounded-2xl sm:rounded-3xl shadow-[inset_0_0_35px_rgba(6,11,25,0.7)]" />
 
-            {/* Badge Status Wilayah */}
             <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-30 inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-slate-950/90 border border-white/15 shadow-lg">
               <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-200">
@@ -949,7 +931,6 @@ export const ExperienceJourneySection: React.FC = () => {
               </span>
             </div>
 
-            {/* Indikator Suhu Wilayah (Desktop) */}
             <div className="hidden sm:flex flex-col items-center gap-2 absolute right-4 top-1/2 -translate-y-1/2 z-30">
               <span className="px-2 py-0.5 rounded-md bg-slate-950/85 border border-white/15 text-[11px] font-extrabold text-sky-300 shadow tabular-nums">
                 {tempDisplay}°C

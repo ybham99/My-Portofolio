@@ -34,7 +34,6 @@ interface GuestbookComment {
 }
 
 export const ContactSection: React.FC = () => {
-  // State Contact Form
   const [contactForm, setContactForm] = useState({
     name: '',
     email: '',
@@ -46,7 +45,6 @@ export const ContactSection: React.FC = () => {
     text?: string;
   }>({ type: 'idle' });
 
-  // State Guestbook / Komentar
   const [comments, setComments] = useState<GuestbookComment[]>([]);
   const [commentForm, setCommentForm] = useState({
     name: '',
@@ -60,7 +58,6 @@ export const ContactSection: React.FC = () => {
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data: GuestbookComment[]) => setComments(data))
       .catch(() => {
-        // Fallback tampilan awal jika server backend belum dinyalakan
         setComments([
           {
             id: 'welcome-1',
@@ -153,7 +150,6 @@ export const ContactSection: React.FC = () => {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Kolom Kiri: Form Kirim Pesan */}
         <motion.div
           initial={{ opacity: 0, x: -24 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -269,7 +265,6 @@ export const ContactSection: React.FC = () => {
           </form>
         </motion.div>
 
-        {/* Kolom Kanan: Kartu Find Me + Guestbook */}
         <motion.div
           initial={{ opacity: 0, x: 24 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -277,7 +272,6 @@ export const ContactSection: React.FC = () => {
           transition={{ duration: 0.6 }}
           className="lg:col-span-6 space-y-6"
         >
-          {/* Kartu Find Me dengan Foto Kasual */}
           <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-xl shadow-slate-900/5 overflow-hidden">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
               <div className="sm:col-span-7 space-y-4">
@@ -323,7 +317,6 @@ export const ContactSection: React.FC = () => {
                 </div>
               </div>
 
-              {/* Foto Kasual Editorial */}
               <div className="sm:col-span-5">
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-2 border-amber-100">
                   <img
@@ -337,7 +330,6 @@ export const ContactSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Kartu Guestbook / Komentar Pengunjung */}
           <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-xl shadow-slate-900/5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -395,7 +387,6 @@ export const ContactSection: React.FC = () => {
               </div>
             </form>
 
-            {/* Daftar Komentar */}
             <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
               {comments.map((c) => (
                 <div

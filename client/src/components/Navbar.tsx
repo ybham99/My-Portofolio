@@ -52,7 +52,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-slate-200 hover:text-white'
               }`}
             >
-              {/* Karakter Maskot Mengikuti Tab Aktif */}
               {isActive && (
                 <motion.div
                   layoutId="navMascot"
@@ -66,7 +65,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </motion.div>
               )}
 
-              {/* Pill Latar Biru Aktif */}
               {isActive && (
                 <motion.span
                   layoutId="activeNavPill"
@@ -80,14 +78,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           );
         })}
 
-        {/* Pemisah Tipis */}
         <span
           className={`h-5 w-px mx-0.5 sm:mx-1 ${
             isLightMode ? 'bg-slate-300' : 'bg-white/15'
           }`}
         />
 
-        {/* Tombol Play / Pause Musik */}
         <button
           type="button"
           onClick={onToggleMusic}

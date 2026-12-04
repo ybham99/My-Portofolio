@@ -25,12 +25,10 @@ const TimelineColumn: React.FC<TimelineColumnProps> = ({ title, items }) => {
             transition={{ duration: 0.45, delay: idx * 0.06 }}
             className="group relative flex items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl bg-slate-900/70 border border-white/10 hover:border-blue-500/50 hover:bg-slate-900/95 transition-all duration-300"
           >
-            {/* Nomor Urut */}
             <span className="flex-shrink-0 w-8 h-8 rounded-lg bg-white/10 border border-white/10 flex items-center justify-center text-sm font-bold text-slate-300 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-500 transition-colors mt-1.5">
               {idx + 1}
             </span>
 
-            {/* Wadah Logo Diperbesar */}
             <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-2 flex items-center justify-center overflow-hidden shadow-md">
               <img
                 src={item.logo}
@@ -39,7 +37,6 @@ const TimelineColumn: React.FC<TimelineColumnProps> = ({ title, items }) => {
               />
             </div>
 
-            {/* Detail Institusi & Peran */}
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-base sm:text-lg font-bold text-white leading-snug">

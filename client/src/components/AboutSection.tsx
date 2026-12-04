@@ -25,7 +25,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
       id="about"
       className="relative pt-14 sm:pt-16 pb-16 sm:pb-20 px-4 sm:px-8 max-w-7xl mx-auto overflow-hidden"
     >
-      {/* Judul Besar About Me */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -38,9 +37,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
         </h2>
       </motion.div>
 
-      {/* Grid 3 Kolom */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-        {/* Kolom Kiri: Sapaan, Nama Lengkap & Tombol View CV */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -72,7 +69,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
           </div>
         </motion.div>
 
-        {/* Kolom Tengah: Foto Profil Utama */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -109,7 +105,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
           </div>
         </motion.div>
 
-        {/* Kolom Kanan: Deskripsi Singkat & Tombol View Projects */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -134,7 +129,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
         </motion.div>
       </div>
 
-      {/* Modal Preview & Unduh CV */}
       <AnimatePresence>
         {isCvOpen && (
           <motion.div
@@ -151,7 +145,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
               onClick={(e) => e.stopPropagation()}
               className="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-4xl h-[88vh] flex flex-col overflow-hidden shadow-2xl"
             >
-              {/* Header Modal */}
               <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 gap-2 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <FileText className="w-5 h-5 text-blue-400 shrink-0" />
@@ -179,10 +172,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
                 </div>
               </div>
 
-              {/* Lembar Preview Dokumen CV (Responsif Desktop & Mobile) */}
               <div className="flex-1 overflow-y-auto bg-slate-950 p-3 sm:p-6">
                 <article className="mx-auto max-w-[780px] bg-white text-slate-800 rounded-xl shadow-xl p-5 sm:p-9 space-y-5 text-left">
-                  {/* Header CV */}
                   <header className="border-b-2 border-slate-900 pb-4">
                     <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 uppercase">
                       Moch Ilham Elsauma Putra Pratama
@@ -210,7 +201,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
                     </div>
                   </header>
 
-                  {/* Ringkasan Profesional */}
                   <section className="space-y-1.5">
                     <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
                       Profil Singkat
@@ -220,7 +210,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
                     </p>
                   </section>
 
-                  {/* Pengalaman Kerja & Magang */}
                   <section className="space-y-3">
                     <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
                       Pengalaman Kerja &amp; Magang
@@ -268,7 +257,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
                     </div>
                   </section>
 
-                  {/* Pendidikan */}
                   <section className="space-y-2">
                     <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
                       Pendidikan
@@ -297,7 +285,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onViewProjects }) =>
                     </div>
                   </section>
 
-                  {/* Pelatihan & Keahlian */}
                   <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-0.5">
                     <div className="space-y-1.5">
                       <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">

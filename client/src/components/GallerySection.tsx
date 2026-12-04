@@ -18,7 +18,6 @@ interface TunnelSlot {
   rotate: number;
 }
 
-// Koordinat zig-zag agar kartu landscape tetap utuh di dalam layar HP
 const TUNNEL_SLOTS: TunnelSlot[] = [
   { xDesktop: -225, yDesktop: 115, xMobile: -62, yMobile: 115, rotate: -3 },
   { xDesktop: 15, yDesktop: -85, xMobile: 62, yMobile: -125, rotate: 2 },
@@ -30,7 +29,6 @@ const TUNNEL_SLOTS: TunnelSlot[] = [
   { xDesktop: -240, yDesktop: 20, xMobile: 58, yMobile: 155, rotate: -3 },
 ];
 
-// Sudut garis angin terowongan (radial speed lines) di latar belakang
 const WIND_RAY_ANGLES = [12, 38, 68, 102, 134, 162, 194, 222, 254, 286, 316, 344];
 
 interface TunnelWindLinesProps {
@@ -38,7 +36,6 @@ interface TunnelWindLinesProps {
 }
 
 const TunnelWindLines: React.FC<TunnelWindLinesProps> = ({ progress }) => {
-  // Gelombang angin 1 (bergerak keluar setiap kali di-scroll)
   const wave1Scale = useTransform(
     progress,
     [0, 0.12, 0.24, 0.25, 0.37, 0.49, 0.5, 0.62, 0.74, 0.75, 0.87, 1],
@@ -50,7 +47,6 @@ const TunnelWindLines: React.FC<TunnelWindLinesProps> = ({ progress }) => {
     [0, 0.65, 0, 0, 0.65, 0, 0, 0.65, 0, 0, 0.65, 0]
   );
 
-  // Gelombang angin 2 (selang-seling agar hembusan angin terasa terus mengalir)
   const wave2Scale = useTransform(
     progress,
     [0, 0.12, 0.13, 0.25, 0.37, 0.38, 0.5, 0.62, 0.63, 0.75, 0.87, 0.88, 1],
@@ -67,7 +63,6 @@ const TunnelWindLines: React.FC<TunnelWindLinesProps> = ({ progress }) => {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden z-0 flex items-center justify-center"
     >
-      {/* Lapisan Garis Angin 1 */}
       <motion.div
         style={{ scale: wave1Scale, opacity: wave1Opacity }}
         className="absolute w-[140vmax] h-[140vmax] will-change-transform"
@@ -87,7 +82,6 @@ const TunnelWindLines: React.FC<TunnelWindLinesProps> = ({ progress }) => {
         ))}
       </motion.div>
 
-      {/* Lapisan Garis Angin 2 */}
       <motion.div
         style={{ scale: wave2Scale, opacity: wave2Opacity }}
         className="absolute w-[140vmax] h-[140vmax] will-change-transform"
@@ -134,7 +128,6 @@ const TunnelPhotoCard: React.FC<TunnelPhotoCardProps> = ({
   const baseX = isMobile ? slot.xMobile : slot.xDesktop;
   const baseY = isMobile ? slot.yMobile : slot.yDesktop;
 
-  // Sudut arah terbang kartu dari titik tengah (0,0) agar ekor angin selalu mengarah ke belakang foto
   const flightAngleDeg = (Math.atan2(baseY, baseX) * 180) / Math.PI;
 
   const duration = end - start;
@@ -173,7 +166,6 @@ const TunnelPhotoCard: React.FC<TunnelPhotoCardProps> = ({
     [0, 1, 1, 0]
   );
 
-  // Ekor angin memanjang saat foto melesat maju
   const windTrailScaleX = useTransform(
     progress,
     [start, mid, end],
@@ -198,7 +190,6 @@ const TunnelPhotoCard: React.FC<TunnelPhotoCardProps> = ({
       onClick={() => onSelect(item)}
       className="absolute will-change-transform touch-pan-y cursor-pointer"
     >
-      {/* Efek Ekor Angin di Belakang Foto */}
       <div
         aria-hidden="true"
         style={{ transform: `rotate(${flightAngleDeg}deg)` }}
@@ -214,7 +205,6 @@ const TunnelPhotoCard: React.FC<TunnelPhotoCardProps> = ({
         </motion.div>
       </div>
 
-      {/* Kartu Foto Utuh Sesuai Rasio Asli */}
       <div className="relative w-44 sm:w-60 md:w-72 overflow-hidden rounded-2xl bg-slate-200 shadow-lg md:shadow-xl ring-1 ring-black/5 transition-transform active:scale-95">
         <img
           src={item.src}
@@ -286,10 +276,8 @@ export const GallerySection: React.FC = () => {
           className="relative h-[320vh] md:h-[400vh]"
         >
           <div className="sticky top-0 h-dvh w-full overflow-hidden flex items-center justify-center">
-            {/* Garis angin perspektif di latar belakang */}
             <TunnelWindLines progress={scrollYProgress} />
 
-            {/* Foto-foto melayang lengkap dengan ekor angin */}
             {GALLERY_DATA.map((item, idx) => {
               const slot = TUNNEL_SLOTS[idx % TUNNEL_SLOTS.length];
               const start = firstStart + idx * step;
@@ -313,7 +301,6 @@ export const GallerySection: React.FC = () => {
         </div>
       </section>
 
-      {/* Modal Preview Foto & Caption saat Diklik/Tap */}
       <AnimatePresence>
         {selectedPhoto && (
           <motion.div

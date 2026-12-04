@@ -77,7 +77,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ref={containerRef}
       className="relative min-h-dvh w-full overflow-hidden flex items-center justify-center bg-[#090d16]"
     >
-      {/* Background Pemandangan */}
       <motion.div
         style={{ y: bgY, scale: bgScale }}
         className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
@@ -94,7 +93,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/30 to-[#090d16]" />
       </motion.div>
 
-      {/* Tipografi Raksasa WELCOME TO MY PORTFOLIO */}
       <motion.div
         style={{ y: textY, opacity: textOpacity }}
         className="relative z-10 text-center px-4 max-w-6xl mx-auto -mt-10 sm:-mt-24 select-none"
@@ -111,7 +109,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </motion.h1>
       </motion.div>
 
-      {/* Indikator Scroll */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={hasEntered ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}

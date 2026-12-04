@@ -59,7 +59,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
       id="portfolio"
       className="pt-16 sm:pt-20 pb-16 px-4 sm:px-8 max-w-7xl mx-auto text-slate-900"
     >
-      {/* Header Section */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -79,7 +78,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
         </p>
       </motion.div>
 
-      {/* Switcher Tab Kategori */}
       <div className="flex justify-center mb-10 sm:mb-12">
         <div className="inline-flex flex-wrap justify-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/80 border border-slate-300/70">
           {TABS.map((tab) => {
@@ -109,7 +107,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
         </div>
       </div>
 
-      {/* Transisi Halus Antar-Tab */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
@@ -118,7 +115,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.22 }}
         >
-          {/* Konten Tab: PROJECTS */}
           {activeTab === 'projects' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
               {PROJECTS_DATA.map((project, idx) => (
@@ -130,7 +126,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                 >
                   <TiltCard>
                     <article className="group h-full bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-lg shadow-slate-900/5 hover:shadow-xl hover:border-blue-400/60 transition-all duration-300 flex flex-col">
-                      {/* Video Preview dengan #t=0.5 agar frame thumbnail langsung tampil */}
                       <div
                         onClick={() => setSelectedProject(project)}
                         className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
@@ -160,7 +155,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                         </div>
                       </div>
 
-                      {/* Detail Kartu Proyek */}
                       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                         <div>
                           <p className="text-xs font-bold text-blue-600 uppercase tracking-wider">
@@ -173,7 +167,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                             {project.description}
                           </p>
 
-                          {/* Tech Stack Badges */}
                           <div className="flex flex-wrap gap-1.5 mt-4">
                             {project.techStack.map((tech) => (
                               <span
@@ -186,7 +179,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                           </div>
                         </div>
 
-                        {/* Tombol Aksi */}
                         <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-3">
                           <button
                             type="button"
@@ -217,7 +209,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
             </div>
           )}
 
-          {/* Konten Tab: CERTIFICATES & AWARDS */}
           {(activeTab === 'certificates' || activeTab === 'awards') && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
               {filteredCredentials.map((item, idx) => (
@@ -282,7 +273,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
         </motion.div>
       </AnimatePresence>
 
-      {/* Modal Video Detail Project */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
@@ -379,7 +369,6 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Modal Lightbox Sertifikat / Penghargaan */}
       <AnimatePresence>
         {selectedCredential && (
           <motion.div

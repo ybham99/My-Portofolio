@@ -31,7 +31,6 @@ export function App() {
     toggleMusic,
   } = useBackgroundMusic('/assets/audio/bgm.mp3', 0.35);
 
-  // 1. Inisialisasi Smooth Scroll (Lenis) HANYA di Desktop (bukan layar sentuh / HP)
   useEffect(() => {
     const isDesktop =
       window.innerWidth >= 1024 &&
@@ -63,7 +62,6 @@ export function App() {
     };
   }, []);
 
-  // 2. Paksa halaman selalu kembali ke posisi paling atas (Home) saat di-reload
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
@@ -83,7 +81,6 @@ export function App() {
     setIsLightMode(false);
   }, []);
 
-  // 3. Kunci scroll di belakang WelcomeOverlay agar posisi tetap diam di Home
   useEffect(() => {
     if (!hasEntered) {
       document.body.style.overflow = 'hidden';
@@ -99,7 +96,6 @@ export function App() {
     };
   }, [hasEntered]);
 
-  // 4. Scroll-spy ringan (dengan rAF throttling) untuk Navbar & tema Dark/Light
   useEffect(() => {
     let ticking = false;
 
@@ -183,17 +179,14 @@ export function App() {
 
   return (
     <div className="min-h-dvh w-full overflow-x-clip selection:bg-blue-600 selection:text-white">
-      {/* Layar Pembuka */}
       <WelcomeOverlay
         isOpen={!hasEntered}
         onEnterWithSound={() => handleEnterPortfolio(true)}
         onEnterMuted={() => handleEnterPortfolio(false)}
       />
 
-      {/* Garis Progres Scroll */}
       <ScrollProgress />
 
-      {/* Floating Navbar */}
       <Navbar
         activeSection={activeSection}
         isLightMode={isLightMode}
@@ -203,7 +196,6 @@ export function App() {
       />
 
       <main>
-        {/* ZONA DARK MODE */}
         <div className="bg-topo-dark">
           <HeroSection hasEntered={hasEntered} />
           <AboutSection
@@ -214,13 +206,10 @@ export function App() {
           <FolderSection onSelectFolder={handleOpenPortfolioTab} />
         </div>
 
-        {/* PETA PERJALANAN EXPERIENCE (BANDUNG RAYA) */}
         <ExperienceJourneySection />
 
-        {/* EFEK ZOOM MASUK KE HURUF "O" PORTFOLIO */}
         <PortfolioTransition />
 
-        {/* ZONA LIGHT MODE */}
         <div
           ref={lightZoneRef}
           className="bg-topo-light relative z-10"
@@ -232,7 +221,6 @@ export function App() {
           <GallerySection />
           <ContactSection />
 
-          {/* Footer */}
           <footer className="border-t border-slate-200/80 py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
             <p className="font-semibold text-slate-700">
               © {new Date().getFullYear()} {PROFILE_DATA.fullName}. All rights

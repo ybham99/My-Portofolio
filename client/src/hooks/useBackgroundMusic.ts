@@ -33,14 +33,12 @@ export function useBackgroundMusic(audioSrc: string, initialVolume = 0.35) {
         .catch(() => {});
     };
 
-    // Percobaan autoplay langsung (berhasil jika browser mengizinkan)
     audio
       .play()
       .then(() => {
         setIsPlaying(true);
       })
       .catch(() => {
-        // Jika diblokir kebijakan browser, langsung putar pada klik/sentuhan pertama
         window.addEventListener('pointerdown', startAudioOnInteraction, { passive: true });
         window.addEventListener('keydown', startAudioOnInteraction, { passive: true });
         window.addEventListener('touchend', startAudioOnInteraction, { passive: true });
