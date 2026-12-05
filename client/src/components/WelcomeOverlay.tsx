@@ -1157,7 +1157,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
                 }}
                 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.15] text-white"
               >
-                Welcome To My{' '}
+                Moch Ilham Elsauma Putra P{' '}
                 <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-300">
                   Portofolio
                 </span>
