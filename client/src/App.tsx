@@ -15,6 +15,7 @@ import { PROFILE_DATA } from './data/portfolioData';
 import { PortfolioTransition } from './components/PortfolioTransition';
 import { useBackgroundMusic } from './hooks/useBackgroundMusic';
 import { ExperienceJourneySection } from './components/ExperienceJourneySection';
+import { VisitorCounter } from './components/VisitorCounter';
 
 export function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
@@ -222,6 +223,7 @@ export function App() {
           <ContactSection />
 
           <footer className="border-t border-slate-200/80 py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
+            <VisitorCounter />
             <p className="font-semibold text-slate-700">
               © {new Date().getFullYear()} {PROFILE_DATA.fullName}. All rights
               reserved.
