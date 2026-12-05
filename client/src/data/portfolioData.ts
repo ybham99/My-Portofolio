@@ -44,7 +44,7 @@ export const EXPERIENCE_DATA: TimelineItem[] = [
     id: 'exp-fitalenta',
     institution: 'PT Fast Indo Talenta',
     role: 'Web Development Intern (OJT)',
-    period: 'Okt – Nov 2026',
+    period: 'Nov 2026',
     category: 'Internship',
     logo: '/assets/logos/fitalenta.jpg',
   },
