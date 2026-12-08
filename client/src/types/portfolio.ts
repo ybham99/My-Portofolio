@@ -12,11 +12,12 @@ export interface ProjectItem {
   title: string;
   subtitle: string;
   description: string;
-  videoUrl: string;
+  videoUrl?: string;
+  imageUrl?: string;
   techStack: string[];
   highlights: string[];
-  githubUrl?: string;
   liveUrl?: string;
+  githubUrl?: string;
 }
 
 export interface CredentialItem {

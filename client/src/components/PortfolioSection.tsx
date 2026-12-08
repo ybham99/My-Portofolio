@@ -8,6 +8,7 @@ import {
   ZoomIn,
   Calendar,
   Building2,
+  Eye,
 } from 'lucide-react';
 import { PROJECTS_DATA, CREDENTIALS_DATA } from '../data/portfolioData';
 import type { ProjectItem, CredentialItem } from '../types/portfolio';
@@ -130,27 +131,45 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                         onClick={() => setSelectedProject(project)}
                         className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
                       >
-                        <video
-                          src={`${project.videoUrl}#t=0.5`}
-                          muted
-                          loop
-                          playsInline
-                          preload="metadata"
-                          onMouseEnter={(e) => {
-                            e.currentTarget.play().catch(() => {});
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.pause();
-                            e.currentTarget.currentTime = 0.5;
-                          }}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
+                        {project.videoUrl ? (
+                          <video
+                            src={`${project.videoUrl}#t=0.5`}
+                            muted
+                            loop
+                            playsInline
+                            preload="metadata"
+                            onMouseEnter={(e) => {
+                              e.currentTarget.play().catch(() => {});
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.pause();
+                              e.currentTarget.currentTime = 0.5;
+                            }}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          project.imageUrl && (
+                            <img
+                              src={project.imageUrl}
+                              alt={project.title}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          )
+                        )}
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent flex items-end justify-between p-4">
                           <span className="text-[11px] font-semibold text-white/95 bg-black/60 px-2.5 py-1 rounded-lg">
-                            Klik untuk Demo Video
+                            {project.videoUrl
+                              ? 'Klik untuk Demo Video'
+                              : 'Klik untuk Detail Proyek'}
                           </span>
                           <span className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                            <Play className="w-4 h-4 fill-current ml-0.5" />
+                            {project.videoUrl ? (
+                              <Play className="w-4 h-4 fill-current ml-0.5" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
                           </span>
                         </div>
                       </div>
@@ -185,21 +204,46 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                             onClick={() => setSelectedProject(project)}
                             className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
                           >
-                            <Play className="w-4 h-4" />
-                            <span>Tonton Demo Lengkap</span>
+                            {project.videoUrl ? (
+                              <>
+                                <Play className="w-4 h-4" />
+                                <span>Tonton Demo Lengkap</span>
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="w-4 h-4" />
+                                <span>Lihat Detail Proyek</span>
+                              </>
+                            )}
                           </button>
 
-                          {project.githubUrl && (
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white transition-colors"
-                              aria-label="Lihat GitHub"
-                            >
-                              <GithubIcon className="w-4 h-4" />
-                            </a>
-                          )}
+                          <div className="flex items-center gap-2">
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="p-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white transition-colors"
+                                aria-label="Buka Live Website"
+                                title="Buka Live Website"
+                              >
+                                <ExternalLink className="w-4 h-4" />
+                              </a>
+                            )}
+
+                            {project.githubUrl && (
+                              <a
+                                href={project.githubUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white transition-colors"
+                                aria-label="Lihat GitHub"
+                                title="Lihat GitHub"
+                              >
+                                <GithubIcon className="w-4 h-4" />
+                              </a>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </article>
@@ -289,19 +333,29 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
               onClick={(e) => e.stopPropagation()}
               className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200"
             >
-              <div className="relative bg-black aspect-video">
-                <video
-                  src={selectedProject.videoUrl}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="w-full h-full object-contain"
-                />
+              <div className="relative bg-slate-950 aspect-video overflow-hidden">
+                {selectedProject.videoUrl ? (
+                  <video
+                    src={selectedProject.videoUrl}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  selectedProject.imageUrl && (
+                    <img
+                      src={selectedProject.imageUrl}
+                      alt={selectedProject.title}
+                      className="w-full h-full object-cover"
+                    />
+                  )
+                )}
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
                   className="absolute top-3 right-3 sm:top-4 sm:right-4 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center transition-colors cursor-pointer"
-                  aria-label="Tutup modal video"
+                  aria-label="Tutup modal proyek"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -318,18 +372,32 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                     </h3>
                   </div>
 
-                  {selectedProject.githubUrl && (
-                    <a
-                      href={selectedProject.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors"
-                    >
-                      <GithubIcon className="w-4 h-4" />
-                      <span>Repository GitHub</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {selectedProject.liveUrl && (
+                      <a
+                        href={selectedProject.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm"
+                      >
+                        <span>Kunjungi Website</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+
+                    {selectedProject.githubUrl && (
+                      <a
+                        href={selectedProject.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors"
+                      >
+                        <GithubIcon className="w-4 h-4" />
+                        <span>Repository GitHub</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
                 </div>
 
                 <p className="text-slate-600 text-sm sm:text-base mt-4 leading-relaxed">

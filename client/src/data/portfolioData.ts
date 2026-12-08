@@ -92,6 +92,38 @@ export const EXPERIENCE_DATA: TimelineItem[] = [
 
 export const PROJECTS_DATA: ProjectItem[] = [
   {
+    id: 'proj-kidowear',
+    title: 'Kidowear — E-Commerce Pakaian Anak',
+    subtitle: 'Front-End E-Commerce Web Prototype',
+    description:
+      'Kidowear adalah prototipe aplikasi web e-commerce pakaian anak usia 0–12 tahun berbasis front-end yang dirancang untuk memberikan pengalaman belanja yang ramah orang tua, responsif di perangkat seluler maupun desktop, serta dilengkapi fitur eksplorasi rak baju interaktif dan panduan ukuran yang jelas.',
+    imageUrl: '/assets/projects/toko-baju.png',
+    techStack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
+    highlights: [
+      'Eksplorasi katalog & rak baju anak usia 0–12 tahun secara interaktif',
+      'Panduan ukuran (size guide) yang jelas dan ramah bagi orang tua',
+      'Tampilan responsif optimal di perangkat mobile maupun desktop',
+    ],
+    liveUrl: 'https://kidowear-proyek-toko-baju.vercel.app/',
+    githubUrl: 'https://github.com/ybham99',
+  },
+  {
+    id: 'proj-pdwk',
+    title: 'PDWK — Pendataan Warga Komplek',
+    subtitle: 'Residential Population Data Platform',
+    description:
+      'Platform aplikasi web untuk mendigitalisasi proses pencatatan, pembaruan, dan verifikasi data kependudukan rumah tangga secara berkala (triwulanan) di lingkungan komplek perumahan / tingkat RW.',
+    imageUrl: '/assets/projects/pdwk.png',
+    techStack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'MySQL'],
+    highlights: [
+      'Digitalisasi pencatatan dan pembaruan data rumah tangga per triwulan',
+      'Alur verifikasi data kependudukan terstruktur untuk pengurus tingkat RW',
+      'Antarmuka modern dan responsif untuk kemudahan akses warga maupun admin',
+    ],
+    liveUrl: 'https://pdwk-pendataan-warga-komplek.vercel.app',
+    githubUrl: 'https://github.com/ybham99',
+  },
+  {
     id: 'proj-fitalenta-portal',
     title: 'FITALENTA Corporate & Talent Portal',
     subtitle: 'Full-Stack Web Platform',
@@ -194,14 +226,16 @@ export const CREDENTIALS_DATA: CredentialItem[] = [
     credentialNote: 'Nilai Akhir: 92,10 (Istimewa — 13 Unit Kompetensi)',
   },
   {
-  id: 'sanubari-2025-divisi-acara',
-  title: 'Panitia Divisi Acara — SANUBARI 2025 (Silaturahmi, Kolaborasi, dan Inspirasi)',
-  issuer: 'Sistem Informasi — Universitas Terbuka Bandung',
-  date: '14 September 2025',
-  category: 'certificate',
-  imageUrl: '/assets/certificates/sanubaridivacara.webp',
-  credentialNote:'Sertifikat penghargaan sebagai Divisi Acara pada kegiatan SANUBARI 2025 (Silaturahmi, Kolaborasi, dan Inspirasi) yang diselenggarakan oleh Program Studi Sistem Informasi Universitas Terbuka Bandung.',
- },
+    id: 'sanubari-2025-divisi-acara',
+    title:
+      'Panitia Divisi Acara — SANUBARI 2025 (Silaturahmi, Kolaborasi, dan Inspirasi)',
+    issuer: 'Sistem Informasi — Universitas Terbuka Bandung',
+    date: '14 September 2025',
+    category: 'certificate',
+    imageUrl: '/assets/certificates/sanubaridivacara.webp',
+    credentialNote:
+      'Sertifikat penghargaan sebagai Divisi Acara pada kegiatan SANUBARI 2025 (Silaturahmi, Kolaborasi, dan Inspirasi) yang diselenggarakan oleh Program Studi Sistem Informasi Universitas Terbuka Bandung.',
+  },
 ];
 
 export const GALLERY_DATA: GalleryPhoto[] = [
